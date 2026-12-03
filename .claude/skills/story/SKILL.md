@@ -30,3 +30,4 @@ You are helping Sam explore a question over public data and turn the best angle 
 ## 5. Hand over
 - Show Sam the PNG path and the headline, plus the 1–2 numbers that make the claim. Suggest a one-line X post caption.
 - Add follow-up questions to `story.md`. Update `context/sources/*.md` with any newly tested series or gotchas.
+- Ask Sam whether it goes in the library. If yes: `python -m macro_insights feature <slug> --tags a,b [--note "…"]`. Featured stories show in the Streamlit library (`streamlit run app/main.py`); everything else stays a draft.

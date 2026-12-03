@@ -11,7 +11,8 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/b
 echo "FRED_API_KEY=<your key>" > .env            # needed for FRED
 .venv/bin/python -m macro_insights build sg-chip-exports   # -> output/sg-chip-exports/chart.png
 ```
-Other commands: `new <slug>`, `list`, `build --all [--refresh]`, `fetch <source> <code>`, `search <source> <kw>`, `sql "<query>"`.
+Library app (curated stories, no Claude inside): `.venv/bin/streamlit run app/main.py`.
+Other commands: `new <slug>`, `list`, `feature <slug> --tags a,b [--note …] [--off]`, `build --all [--refresh]`, `fetch <source> <code>`, `search <source> <kw>`, `sql "<query>"`.
 In Claude Code: **`/story "<question>"`** runs the explore → refine → finalise → render workflow.
 
 ## File map
@@ -30,6 +31,9 @@ In Claude Code: **`/story "<question>"`** runs the explore → refine → finali
 | `context/recipes.md` | Transforms and analysis patterns |
 | `context/design.md` | **Design system**: anatomy, tokens, validated palette, rules, layout types |
 | `facts.yaml` | Numbers from reports/PDFs, with URL + access date |
+| `library.yaml` | Curation: which stories are featured, tags, notes (edited by the app or `feature`) |
+| `macro_insights/library.py` | Reads/writes `library.yaml`, lists stories with rendered metadata |
+| `app/main.py` | Streamlit library: gallery of featured stories; per story Chart / Data / Method / Code / Curate tabs, Refresh, PNG/CSV download |
 | `.claude/skills/story/SKILL.md` | `/story` workflow |
 | `output/<slug>/` | `chart.png`, `index.html` (interactive), `static.html`, `spec.json`, `data.csv` (git-ignored) |
 | `data/` | Cache (git-ignored) |
@@ -65,3 +69,6 @@ Full spec in [context/design.md](context/design.md). Sam asked for a middle grou
 - [ ] Create the GitHub remote and push
 - [ ] Phase 1b: table, stacked-panel and map layouts; EIA, Treasury, DefiLlama/CoinGecko connectors
 - [ ] Phase 2/3: `packs/` + static site + GitHub Actions publish
+
+## Workflow decision (3 Dec 2026)
+Questions are asked in Claude Code (terminal/VS Code, on Sam's plan) with `/story`. The Streamlit app is a **curated library only**, with no Claude/API calls (an Agent SDK 'Ask' tab would be API-billed). Sam features the best stories.

@@ -4,6 +4,7 @@
   python -m macro_insights build --all                          every story
   python -m macro_insights new <slug>                           scaffold a story folder
   python -m macro_insights list                                 stories and last render
+  python -m macro_insights feature <slug> [--tags a,b] [--note "…"] [--off]   curate into the library app
   python -m macro_insights fetch <source> <code> [--refresh]    pull one series into the cache
   python -m macro_insights search <source> <keyword>            find series codes (singstat, dbnomics)
   python -m macro_insights sql "<query>"                        DuckDB over the cache (table: raw)
@@ -62,6 +63,14 @@ def cmd_list(_):
         print(f"{p.name:32} last render: {when}")
 
 
+def cmd_feature(args):
+    from . import library
+    tags = args.tags.split(",") if args.tags is not None else None
+    e = library.set_entry(args.slug, featured=not args.off, tags=tags, note=args.note)
+    print(f"{args.slug}: {'⭐ featured' if e['featured'] else 'draft'} tags={e['tags']}"
+          + (f" note={e['note']!r}" if e.get("note") else ""))
+
+
 def cmd_fetch(args):
     s = sources.series(args.source, args.code, refresh=args.refresh)
     print(f"{s.name} | {s.attrs.get('units')} | {s.index.min().date()} -> {s.index.max().date()} | n={len(s)}")
@@ -90,6 +99,8 @@ def main():
     b.set_defaults(fn=cmd_build)
     n = sub.add_parser("new"); n.add_argument("slug"); n.set_defaults(fn=cmd_new)
     sub.add_parser("list").set_defaults(fn=cmd_list)
+    ft = sub.add_parser("feature"); ft.add_argument("slug"); ft.add_argument("--off", action="store_true")
+    ft.add_argument("--tags"); ft.add_argument("--note"); ft.set_defaults(fn=cmd_feature)
     f = sub.add_parser("fetch"); f.add_argument("source"); f.add_argument("code"); f.add_argument("--refresh", action="store_true")
     f.set_defaults(fn=cmd_fetch)
     s = sub.add_parser("search"); s.add_argument("source"); s.add_argument("keyword", nargs="+"); s.set_defaults(fn=cmd_search)

@@ -1,0 +1,17 @@
+# Curated stories. Edit here, in the app, or with `python -m macro_insights feature <slug>`.
+stories:
+  btc-crash-days:
+    added: '2026-12-03'
+    featured: true
+    tags:
+    - bitcoin
+    - crypto
+    - volatility
+  sg-chip-exports:
+    added: '2026-12-03'
+    featured: true
+    tags:
+    - ai
+    - asia
+    - semis
+    - trade
