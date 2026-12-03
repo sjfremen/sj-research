@@ -1,17 +1,10 @@
-# Curated stories. Edit here, in the app, or with `python -m macro_insights feature <slug>`.
+# Curated stories. Edit here or with `python -m macro_insights feature <slug>`.
 stories:
-  btc-crash-days:
+  btc-sigma-days:
     added: '2026-12-03'
     featured: true
+    note: Every day in σ; what BTC did 7/30/90 days after −3σ days
     tags:
     - bitcoin
     - crypto
     - volatility
-  sg-chip-exports:
-    added: '2026-12-03'
-    featured: true
-    tags:
-    - ai
-    - asia
-    - semis
-    - trade

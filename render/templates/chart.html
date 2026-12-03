@@ -15,8 +15,11 @@
   <div class="chart" id="chart"></div>
   {% if meta.takeaways %}<div class="takeaways">{% for t in meta.takeaways %}<div>{{ t | keys }}</div>{% endfor %}</div>{% endif %}
   <div class="footer">
-    {% if meta.notes %}<div class="notes">{% for line in meta.notes %}<div>{{ line | keys }}</div>{% endfor %}</div>{% endif %}
-    <div class="credit">{% if meta.source %}Source: <b>{{ meta.source }}</b>{% endif %}{% if meta.source and meta.handle %} · {% endif %}{% if meta.handle %}Chart: <b>{{ meta.handle }}</b>{% endif %}</div>
+    <div class="left">
+      {% if meta.notes %}<div class="notes">{% for line in meta.notes %}<div>{{ line | keys }}</div>{% endfor %}</div>{% endif %}
+      {% if meta.source %}<div class="credit">Source: <b>{{ meta.source }}</b></div>{% endif %}
+    </div>
+    {% if meta.handle %}<div class="brand">{{ logo }}<span>{{ meta.handle }}</span></div>{% endif %}
   </div>
 </div>
 <script>{{ d3 }}</script>

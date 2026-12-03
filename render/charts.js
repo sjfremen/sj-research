@@ -8,16 +8,25 @@
  *   type: "line"
  *   y: { unit: "%", ticks: [..], domain: [min, max], format: "signed" | "plain" | "pct", ref: 0 }
  *   x: { ticks: [iso,..], format: "year" | "monthyear", domain: [iso, iso] }
- *   series: [{ id, label, color: "coral"|"blue"|"amber"|"violet"|hex, width: 2,
- *              data: [[iso, value], ..], end: { text, pill: bool } }]
+ *   series: [{ id, label, color: "plum"|"teal"|"ochre"|"rose"|"context"|hex, width: 2,
+ *              data: [[iso, value], ..], end: { text, pill: bool } }]   (pill = soft wash tag)
  *   bands: [{ start: iso, end: iso, label? }]
  *   notes: [{ at: [iso, y], pos: [iso, y], text: [lines], anchor: "start"|"middle"|"end",
  *             valign: "top"|"bottom" }]
  */
 (function () {
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const NAMED = ["coral", "blue", "amber", "violet", "ink", "muted", "kicker"];
-  const color = (c) => (NAMED.includes(c) ? css(`--${c}`) : c);
+  // v3 pastel palette; v2 names alias onto it so older specs still render.
+  const ALIAS = { coral: "plum", blue: "teal", amber: "ochre", violet: "rose", kicker: "accent" };
+  const NAMED = ["plum", "teal", "ochre", "rose", "context", "ink", "soft", "muted", "accent"];
+  const named = (c) => ALIAS[c] || c;
+  const color = (c) => (NAMED.includes(named(c)) ? css(`--${named(c)}`) : c);
+  // Soft fill of a series hue (tags, bands, areas).
+  const wash = (c, a = 0.16) => {
+    const n = named(c);
+    if (["plum", "teal", "ochre", "rose"].includes(n)) return css(`--${n}-wash`);
+    const k = d3.color(color(c)); k.opacity = a; return k.formatRgb();
+  };
   // Parse "YYYY-MM-DD" as a LOCAL date (new Date(iso) is UTC and shifts Jan 1 to Dec 31 west of GMT).
   const parse = (d) => {
     if (d instanceof Date) return d;
@@ -44,10 +53,10 @@
     const W = el.clientWidth, H = el.clientHeight;
     const svg = d3.select(el).append("svg").attr("width", W).attr("height", H);
     const series = chart.series || [];
-    const endW = d3.max(series, (s) => (s.end ? measure(svg, s.end.text, "end-label") + (s.end.pill ? 20 : 0) : 0)) || 0;
+    const endW = d3.max(series, (s) => (s.end ? measure(svg, s.end.text, s.end.pill ? "tag-text" : "end-label") + (s.end.pill ? 22 : 0) : 0)) || 0;
     const yf = fmt(chart.y.format);
     const tickW = d3.max(chart.y.ticks, (t) => measure(svg, yf(t), "tick-label")) || 30;
-    const m = { top: chart.marginTop ?? (chart.y.unit ? 22 : 8), right: endW + 26, bottom: 30, left: tickW + 14 };
+    const m = { top: chart.marginTop ?? (chart.y.unit ? 22 : 8), right: chart.marginRight ?? endW + 26, bottom: 30, left: tickW + 14 };
     const w = W - m.left - m.right, h = H - m.top - m.bottom;
 
     const allDates = series.flatMap((s) => s.data.map((d) => parse(d[0])));
@@ -59,7 +68,9 @@
     // Regime bands
     (chart.bands || []).forEach((b) => {
       const x0 = x(parse(b.start)), x1 = Math.max(x(parse(b.end)), x0 + 4);
-      g.append("rect").attr("class", "band").attr("x", x0).attr("y", 0).attr("width", x1 - x0).attr("height", h);
+      g.append("rect").attr("class", "band").attr("x", x0).attr("y", 0).attr("width", x1 - x0).attr("height", h)
+        .attr("rx", 3).style("fill", b.color ? wash(b.color, 0.10) : null);
+      if (b.label) g.append("text").attr("class", "band-label").attr("x", x0 + 6).attr("y", 14).text(b.label);
     });
 
     // Horizontal grid + y labels
@@ -111,14 +122,21 @@
       const c = color(s.color);
       f.g.append("circle").attr("class", "end-dot").attr("cx", px).attr("cy", py).attr("r", 4.5).attr("fill", c);
       const lx = px + 12;
-      if (s.end.pill) {
-        const tw = measure(f.svg, s.end.text, "pill-text");
-        f.g.append("rect").attr("x", lx - 2).attr("y", ly - 14).attr("width", tw + 18).attr("height", 28).attr("rx", 5).attr("fill", c);
-        f.g.append("text").attr("class", "pill-text").attr("x", lx + 7).attr("y", ly).attr("dy", "0.35em").text(s.end.text);
-      } else {
-        f.g.append("text").attr("class", "end-label").attr("x", lx).attr("y", ly).attr("dy", "0.35em").attr("fill", c).text(s.end.text);
-      }
+      if (s.end.pill) tag(f, lx - 2, ly, s.end.text, s.color);
+      else f.g.append("text").attr("class", "end-label").attr("x", lx).attr("y", ly).attr("dy", "0.35em").text(s.end.text);
     });
+  }
+
+  /* The one highlighted value per chart: a soft wash tag with a hue edge, ink text.
+   * (x, yMid) is the tag's left edge and vertical centre. Returns its width. */
+  function tag(f, x0, yMid, text, c) {
+    const tw = measure(f.svg, text, "tag-text"), w = tw + 20;
+    const g = f.g.append("g").attr("class", "tag");
+    g.append("rect").attr("x", x0).attr("y", yMid - 14).attr("width", w).attr("height", 28).attr("rx", 7).attr("fill", "var(--bg)");
+    g.append("rect").attr("x", x0).attr("y", yMid - 14).attr("width", w).attr("height", 28).attr("rx", 7).attr("fill", wash(c));
+    g.append("rect").attr("x", x0).attr("y", yMid - 14).attr("width", 3).attr("height", 28).attr("rx", 1.5).attr("fill", color(c));
+    g.append("text").attr("class", "tag-text").attr("x", x0 + 11).attr("y", yMid).attr("dy", "0.35em").text(text);
+    return w;
   }
 
   /* Annotations: multi-line text block at `pos`, thin leader line from `at`. */
@@ -134,7 +152,8 @@
         f.g.append("line").attr("class", "note-line").attr("x1", ax).attr("y1", ay).attr("x2", px).attr("y2", ly);
       }
       const t = f.g.append("text").attr("class", "note").attr("text-anchor", n.anchor || "start");
-      lines.forEach((l, i) => t.append("tspan").attr("x", px).attr("y", top + i * LH).text(l));
+      lines.forEach((l, i) => t.append("tspan").attr("x", px).attr("y", top + i * LH)
+        .attr("class", i === 0 && lines.length > 1 ? "note-strong" : null).text(l));
     });
   }
 
@@ -170,5 +189,5 @@
     return f;
   }
 
-  window.MI = { line, frame, drawSeries, endLabels, notes, hover, color, fmt, parse, measure };
+  window.MI = { line, frame, drawSeries, endLabels, notes, hover, tag, color, wash, fmt, parse, measure };
 })();

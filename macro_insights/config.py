@@ -16,6 +16,7 @@ STORIES_DIR = ROOT / "stories"
 RENDER_DIR = ROOT / "render"
 FACTS_FILE = ROOT / "facts.yaml"
 
+BRAND = "SJ Research"  # footer wordmark next to the SJ logo
 USER_AGENT = "macro-insights/0.1 (research; python-requests)"
 
 FRED_API_KEY = os.getenv("FRED_API_KEY")

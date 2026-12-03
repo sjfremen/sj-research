@@ -23,7 +23,10 @@ FONTS = {
     "inter500": "inter-latin-500-normal.woff2",
     "inter600": "inter-latin-600-normal.woff2",
     "inter700": "inter-latin-700-normal.woff2",
-    "serifItalic": "instrument-serif-latin-400-italic.woff2",
+    "serif": "newsreader-latin-500-normal.woff2",
+    "serifItalic": "newsreader-latin-500-italic.woff2",
+    "mono400": "ibm-plex-mono-latin-400-normal.woff2",
+    "mono500": "ibm-plex-mono-latin-500-normal.woff2",
 }
 
 
@@ -37,9 +40,10 @@ KEY_RE = re.compile(r"\[\[(\w+):([^\]]+)\]\]")
 
 
 def _keys(text: str) -> Markup:
-    """Inline colour keys: '[[coral:today]]' -> coloured bold span (Datawrapper-style legend)."""
+    """Inline colour keys: '[[plum:today]]' -> short coloured line swatch + label (legend inside the sentence)."""
     safe = str(escape(text))
-    return Markup(KEY_RE.sub(lambda m: f'<span class="key" style="color:var(--{m[1]})">{m[2]}</span>', safe))
+    return Markup(KEY_RE.sub(
+        lambda m: f'<span class="key"><i style="background:var(--{m[1]})"></i>{m[2]}</span>', safe))
 
 
 def _plain(text: str) -> str:
@@ -56,6 +60,7 @@ def to_html(spec: dict, static: bool, custom_js: str | None = None) -> str:
         css=Markup(css),
         d3=Markup((RENDER_DIR / "vendor" / "d3.min.js").read_text()),
         charts_js=Markup((RENDER_DIR / "charts.js").read_text()),
+        logo=Markup((RENDER_DIR / "brand" / "sj-logo.svg").read_text()),
         custom_js=Markup(custom_js) if custom_js else None,
         spec_json=Markup(json.dumps(spec, default=str).replace("</", "<\\/")),
     )

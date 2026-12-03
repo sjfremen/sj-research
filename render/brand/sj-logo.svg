@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="sj-logo" role="img" aria-label="SJ Research">
+  <rect x="0" y="0" width="40" height="40" rx="10" fill="#ECE6F3"/>
+  <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="9.25" fill="none" stroke="#7B5EA7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="20" y="24.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="19" letter-spacing="-0.4" fill="#4A3A6B">SJ</text>
+  <rect x="13" y="29" width="14" height="3" rx="1.5" fill="#2A9FAD"/>
+</svg>

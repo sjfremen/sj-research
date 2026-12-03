@@ -1,4 +1,4 @@
-# Macro Insights — Session Context
+# SJ Research (macro_insights): Session Context
 
 ## What this project is
 Turns free public market/economic data into insight-led chart **stories** (question → claim → 2400×1350 PNG + interactive HTML). Weekly/monthly packs and a static site come later. Goals, sources and phases are in [SCOPE.md](SCOPE.md).
@@ -9,7 +9,7 @@ Current phase: **Phase 1 done** (foundation + first story). Next: Phase 1b (more
 ```bash
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m playwright install chromium
 echo "FRED_API_KEY=<your key>" > .env            # needed for FRED
-.venv/bin/python -m macro_insights build sg-chip-exports   # -> output/sg-chip-exports/chart.png
+.venv/bin/python -m macro_insights build btc-sigma-days   # -> output/btc-sigma-days/chart.png
 ```
 Library app (curated stories, no Claude inside): `.venv/bin/streamlit run app/main.py`.
 Other commands: `new <slug>`, `list`, `feature <slug> --tags a,b [--note …] [--off]`, `build --all [--refresh]`, `fetch <source> <code>`, `search <source> <kw>`, `sql "<query>"`.
@@ -33,20 +33,24 @@ In Claude Code: **`/story "<question>"`** runs the explore → refine → finali
 | `facts.yaml` | Numbers from reports/PDFs, with URL + access date |
 | `library.yaml` | Curation: which stories are featured, tags, notes (edited by the app or `feature`) |
 | `macro_insights/library.py` | Reads/writes `library.yaml`, lists stories with rendered metadata |
-| `app/main.py` | Streamlit library: gallery of featured stories; per story Chart / Data / Method / Code / Curate tabs, Refresh, PNG/CSV download |
+| `app/main.py` | Streamlit library: gallery of featured stories; per story Chart / Data / Method / Code tabs (curation is CLI-only: `feature`), Refresh, PNG/CSV download |
 | `.claude/skills/story/SKILL.md` | `/story` workflow |
 | `output/<slug>/` | `chart.png`, `index.html` (interactive), `static.html`, `spec.json`, `data.csv` (git-ignored) |
 | `data/` | Cache (git-ignored) |
 | *(planned)* `packs/`, `site/`, `.github/workflows/` | Pack lists, static site, scheduled publish |
 
-## Design system: light editorial v2 ("Datawrapper-plus")
-Full spec in [context/design.md](context/design.md). Sam asked for a middle ground: don't copy the dark references, simplify toward Datawrapper but keep the nice devices. In short: near-white `#FCFBF8`, ink `#1B2A38`, accent blue `#3A7CC0`, smaller type (31px headline), serif-italic accent phrase, colour keys in the subtitle (`[[coral:Today]]`), one pill on the hero value, thin lines, quiet footer (`notes` + `Source: … · Chart: @samjrule`). Series order: coral `#E2583A`, blue `#3A7CC0`, amber `#A87A18`, violet `#7A5CC4` (validated).
+## Design system: v3 "Pastel editorial"
+Full spec in [context/design.md](context/design.md). Sam's brief (3 Dec 2026): a mix of Exponential View, the earlier references and Datawrapper, with its own spin. Pastel colours, simple clean titles and subtext, nothing flashy, smooth. In short:
+- **Look:** warm paper `#FAF8F5`, ink `#23222B`.
+- **Type:** Newsreader Medium headline at 33px (chosen to look different from Exponential View's condensed serif), plain (no italic or coloured punchline); Inter subtitle; IBM Plex Mono for the kicker, footer and small labels.
+- **Labels:** colour keys as line swatches in the subtitle (`[[plum:Today]]`). One soft wash **tag** on the hero value.
+- **Footer:** notes and source on the left; SJ logo + "SJ Research" (`config.BRAND`) on the right.
+- **Series order:** plum `#7B5EA7`, teal `#2A9FAD`, ochre `#C9A045`, rose `#D47A9C` (validated). The old v2 names (coral/blue/amber/violet) map onto these.
 
 ## Stories
 | Slug | Claim | Status |
 |---|---|---|
-| `sg-chip-exports` | Chip volumes and prices last boomed together in 2000 (vol +43%, price +20%, Oct 2026) | ✅ rendered |
-| `btc-crash-days` | Bitcoin's 10% crash days have become rare; today's (3 Dec 2026, −14%) was the worst since 2024 | ✅ rendered (dot-timeline layout) |
+| `btc-sigma-days` | Every day in σ of prior 90-day vol: 40 three-sigma down days since 2016 (normal: 5); 90 days later median +21.6% vs +9.4% any day; latest day an ochre dot (intraday when live) | ✅ rendered (σ dot scatter + side panel) |
 
 ## Related projects
 - `../btc_strategy`: Streamlit BTC backtester. Reuse its `data_loader.py` patterns (alternative.me, Binance) for the crypto pillar.

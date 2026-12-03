@@ -3,7 +3,7 @@
 library.yaml (committed) looks like:
 
   stories:
-    btc-crash-days:
+    btc-sigma-days:
       featured: true
       tags: [crypto, bitcoin]
       added: 2026-12-03

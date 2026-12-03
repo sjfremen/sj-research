@@ -11,7 +11,8 @@ venv/
 
 # Data & build outputs
 data/
-output/
+# Rendered stories are committed so the hosted app can show them (rebuild + push to update).
+output/_template/
 site/_build/
 
 # OS / editor

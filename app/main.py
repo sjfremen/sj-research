@@ -1,10 +1,13 @@
-"""Macro Insights library: browse, refresh and download curated stories.
+"""SJ Research library: browse, refresh and download curated stories.
 
 Run:  .venv/bin/streamlit run app/main.py
 No Claude calls in here; new stories are made in the terminal with /story.
+Owner mode (refresh buttons, drafts, hints) is on when a local .env exists or SJ_OWNER=1;
+the hosted copy has neither, so visitors see a clean portfolio of featured stories.
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -16,18 +19,26 @@ import streamlit.components.v1 as components
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+OWNER = os.getenv("SJ_OWNER", "1" if (ROOT / ".env").exists() else "0") == "1"
 
 from macro_insights import library  # noqa: E402
 
-st.set_page_config(page_title="Macro Insights", page_icon="📈", layout="wide")
+st.set_page_config(page_title="SJ Research", page_icon="📈", layout="wide")
+LOGO = (ROOT / "render" / "brand" / "sj-logo.svg").read_text()
+X_URL = "https://x.com/samjrule"
 st.markdown("""
 <style>
   .block-container { padding-top: 2rem; max-width: 1320px; }
-  .mi-kicker { font-size: 0.75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #3A7CC0; }
-  .mi-headline { font-size: 1.05rem; font-weight: 700; color: #1B2A38; line-height: 1.3; margin: .15rem 0 .2rem; }
-  .mi-accent { font-family: Georgia, serif; font-style: italic; font-weight: 400; color: #3A7CC0; }
-  .mi-meta { font-size: 0.78rem; color: #6B7785; }
-  .mi-tag { display:inline-block; font-size: .7rem; background:#EEF3F8; color:#3A7CC0; border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
+  .mi-kicker { font-family: ui-monospace, Menlo, monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: #6A4F96; }
+  .mi-headline { font-family: "Iowan Old Style", Georgia, serif; font-size: 1.3rem; font-weight: 400; color: #23222B; line-height: 1.2; margin: .2rem 0 .25rem; }
+  .mi-accent { font-style: normal; color: inherit; }
+  .mi-meta { font-family: ui-monospace, Menlo, monospace; font-size: 0.72rem; color: #77748A; }
+  .mi-brand { display:flex; align-items:center; gap:10px; margin: .2rem 0 .8rem; }
+  .mi-brand svg { width: 38px; height: 38px; flex: none; }
+  .mi-brand-name { font-family: "Iowan Old Style", Georgia, serif; font-size: 1.25rem; font-weight: 500; color: #23222B; line-height: 1.1; }
+  .mi-brand-tag { font-size: .78rem; color: #77748A; }
+  .mi-brand-tag a { color: #6A4F96; text-decoration: none; font-weight: 500; }
+  .mi-tag { display:inline-block; font-size: .7rem; background: rgba(123,94,167,.14); color:#4A3A6B; border-radius: 6px; padding: 1px 7px; margin-right: 4px; }
 </style>""", unsafe_allow_html=True)
 
 
@@ -82,18 +93,23 @@ all_stories = library.stories()
 all_tags = sorted({t for s in all_stories for t in s["tags"]})
 
 with st.sidebar:
-    st.markdown("### Macro Insights")
-    st.caption("Curated stories. Make new ones in the terminal with `/story`.")
-    show_all = st.toggle("Show drafts too", value=False)
+    st.markdown(
+        f'<div class="mi-brand">{LOGO}<div><div class="mi-brand-name">SJ Research</div>'
+        f'<div class="mi-brand-tag">Curated market analysis by <a href="{X_URL}" target="_blank">@samjrule</a></div></div></div>',
+        unsafe_allow_html=True)
+    if OWNER:
+        st.caption("Make new stories in the terminal with `/story`.")
+    show_all = OWNER and st.toggle("Show drafts too", value=False)
     tag_filter = st.multiselect("Tags", all_tags)
     query = st.text_input("Search", placeholder="headline, slug, note…")
-    st.divider()
-    if st.button("↻ Refresh all featured", use_container_width=True):
-        for s in all_stories:
-            if s["featured"]:
-                refresh(s["slug"])
-        st.rerun()
-    st.caption(f"{sum(s['featured'] for s in all_stories)} featured · {len(all_stories)} total")
+    if OWNER:
+        st.divider()
+        if st.button("↻ Refresh all featured", use_container_width=True):
+            for s in all_stories:
+                if s["featured"]:
+                    refresh(s["slug"])
+            st.rerun()
+        st.caption(f"{sum(s['featured'] for s in all_stories)} featured · {len(all_stories)} total")
 
 selected = st.query_params.get("story")
 
@@ -113,14 +129,14 @@ if story:
                     unsafe_allow_html=True)
     with actions:
         a1, a2 = st.columns(2)
-        if a1.button("↻ Refresh data", use_container_width=True):
+        if OWNER and a1.button("↻ Refresh data", use_container_width=True):
             refresh(story["slug"])
             st.rerun()
         if story["png"]:
             a2.download_button("⬇ PNG", story["png"].read_bytes(), file_name=f"{story['slug']}.png",
                                mime="image/png", use_container_width=True)
 
-    t_chart, t_data, t_method, t_code, t_curate = st.tabs(["Chart", "Data", "Method", "Code", "Curate"])
+    t_chart, t_data, t_method, t_code = st.tabs(["Chart", "Data", "Method", "Code"])
 
     with t_chart:
         html = library.read(story["out"] / "index.html")
@@ -163,15 +179,6 @@ if story:
             with st.expander("chart.js (custom layout)"):
                 st.code(library.read(story["dir"] / "chart.js"), language="javascript")
 
-    with t_curate:
-        with st.form("curate"):
-            feat = st.toggle("⭐ Featured", value=story["featured"])
-            tags = st.text_input("Tags (comma-separated)", value=", ".join(story["tags"]))
-            note = st.text_area("Note (where it was posted, ideas…)", value=story["note"])
-            if st.form_submit_button("Save"):
-                library.set_entry(story["slug"], featured=feat, tags=tags.split(","), note=note)
-                st.success("Saved to library.yaml")
-                st.rerun()
     st.stop()
 
 # ── Gallery ───────────────────────────────────────────────────────────────────
@@ -203,8 +210,8 @@ for i, s in enumerate(shown):
                 st.image(str(s["png"]), use_container_width=True)
             st.markdown(headline_html(s["meta"], s["slug"]), unsafe_allow_html=True)
             when = s["rendered_at"].strftime("%-d %b %Y") if s["rendered_at"] else "not rendered"
-            star = "⭐ " if s["featured"] else "draft · "
-            st.markdown(f'<div class="mi-meta">{star}{when} · {tags_html(s["tags"])}</div>',
+            draft = "" if s["featured"] else "draft · "
+            st.markdown(f'<div class="mi-meta">{draft}{when} · {tags_html(s["tags"])}</div>',
                         unsafe_allow_html=True)
             if s["note"]:
                 st.caption(s["note"])

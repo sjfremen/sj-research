@@ -20,7 +20,7 @@ You are helping Sam explore a question over public data and turn the best angle 
 - `python -m macro_insights new <slug>` (kebab-case), then write:
   - `story.md`: question, data, findings with numbers, follow-ups.
   - `build.py`: `build(refresh) -> spec`. **Every number in the headline, labels, notes and footnote is computed**, not typed. Rules are constants at the top. Numbers taken from reports go in `facts.yaml` with a URL.
-- Spec fields: see `render/charts.js` header and `stories/sg-chip-exports/build.py` (the reference implementation).
+- Spec fields: see `render/charts.js` header and `stories/btc-sigma-days/build.py` (the reference implementation; `stories/_template/build.py` for an `MI.line` chart).
 - For a layout `MI.line` can't do, add `stories/<slug>/chart.js` setting `window.STORY_DRAW`.
 
 ## 4. Render and look
