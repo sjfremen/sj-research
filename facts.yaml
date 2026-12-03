@@ -1,0 +1,12 @@
+# Numbers taken from reports/PDFs/web pages (not APIs). Each one is cited in a footnote.
+# Load with: yaml.safe_load(open("facts.yaml"))["<key>"]
+#
+# example_key:
+#   value: 269.92
+#   unit: "$/MW-day"
+#   as_of: "2025-06-01"
+#   what: "PJM capacity price, 2025/26 delivery year (RTO)"
+#   source: "PJM Base Residual Auction results"
+#   url: "https://..."
+#   accessed: "2026-12-03"
+{}

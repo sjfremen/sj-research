@@ -105,7 +105,7 @@ fetch (connectors, cached parquet)
 | Phase | Deliverable | Done when |
 |---|---|---|
 | **0. Setup** | Repo, SCOPE, CONTEXT | ✅ this commit |
-| **1. Foundation** | Context layer (`context/`); HTML chart template + light CSS theme + Playwright render; parquet/DuckDB cache; connectors for FRED, DBnomics, SingStat; `/story` skill; **first story** recreating the Singapore chip chart in the light theme | One question goes from explore to PNG to site page via the skill |
+| **1. Foundation** ✅ | Context layer (`context/`); HTML chart template + light CSS theme + Playwright render; parquet/DuckDB cache; connectors for FRED, DBnomics, SingStat; `/story` skill; **first story** recreating the Singapore chip chart in the light theme | One question goes from explore to PNG to site page via the skill |
 | **1b. Story types** | Remaining layout templates: comparison table (real-yield style), stacked panels (stablecoin style), map backdrop (power bills style); EIA, CoinGecko/DefiLlama and Treasury connectors | Each layout used by one real story |
 | **2. Weekly Pack v1** | 8 charts across pillars 2, 3, 6, 7; pack builder; PNG + HTML output | `python -m macro_insights build weekly` produces a full pack |
 | **3. Automation** | GitHub Actions cron; data-freshness checks; GitHub Pages deploy; "what moved this week" summary | Pack publishes without manual steps |
