@@ -15,7 +15,8 @@ Current phase: **0 → 1 (Foundation)**. No code yet.
 | `macro_insights/theme/` | Design system: palette, fonts, layout template, helpers for end labels, value pills, annotations, shading |
 | `macro_insights/charts/` | One module per chart. Each exposes `build() -> ChartResult(fig, headline, subtitle, source, facts)` |
 | `macro_insights/packs/` | `weekly.yaml`, `monthly.yaml`: ordered chart lists. `builder.py` renders PNG + HTML |
-| `site/` | Generated static site (GitHub Pages) |
+| `site/templates/` | Jinja2 templates: home, edition, chart page, archive. Light editorial CSS |
+| `site/_build/` | Generated static site deployed to GitHub Pages (git-ignored; built in Actions) |
 | `output/` | Rendered PNGs by pack/date (git-ignored, published via Actions) |
 | `data/` | Cache (git-ignored) |
 | `notebooks/` | Scratch exploration only. Anything that ships moves into `charts/` |

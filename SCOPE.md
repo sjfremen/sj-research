@@ -79,7 +79,12 @@ fetch (connectors, cached parquet)
 ```
 
 - **Charting engine:** Plotly (one engine for both interactive HTML and static PNG via kaleido) *or* matplotlib (finer typographic control for the editorial look). **Recommendation: Plotly**, prototyped against the reference chart in Phase 1. Switch only if the typography can't match.
-- **Site:** a simple Jinja2-generated static site (or Quarto) on GitHub Pages, with one page per pack and an archive.
+- **Site (decided):** a public **static site**, generated with Jinja2 and hosted on GitHub Pages (Cloudflare Pages or Vercel as fallbacks). It loads instantly, has no server to sleep or crash, and gives each page its own preview image for X. Charts are embedded Plotly, so they keep hover, zoom and toggles. Site map:
+  - `/`: latest weekly pack
+  - `/weekly/YYYY-MM-DD/` and `/monthly/YYYY-MM/`: fixed editions, each with its own preview image
+  - `/charts/<slug>/`: an evergreen page per chart (always the latest version) plus a methods note
+  - `/archive/` and `/feed.xml` (RSS)
+  - Streamlit, if ever needed, is a separate explorer linked from the site, never the front door.
 - **Automation:** GitHub Actions on a schedule. Secrets (FRED key etc.) live in repo secrets.
 - **Insight layer:** each chart spec computes its own "what changed" facts (latest value, percentile vs history, last time this happened). These drive a draft headline that Sam edits. This is the part that makes it more than a dashboard.
 
@@ -97,7 +102,7 @@ fetch (connectors, cached parquet)
 ## 7. Open questions (for Sam)
 
 1. **Pillars:** which 3 matter most for v1? (Draft guess: AI/semis, liquidity/rates, crypto.)
-2. **Publishing:** public GitHub Pages site, or private with only the PNGs posted to X?
+2. ~~**Publishing:**~~ ✅ Public static site (see §5 and decision log).
 3. **Repo visibility:** public repo (good for portfolio/credibility) or private?
 4. **Branding:** handle/watermark on every chart (e.g. `@samjrule`)? Fonts: OK to use free Google Fonts (Inter / Instrument Serif)?
 5. **Day/time** for the weekly pack (e.g. Saturday morning)?
@@ -108,3 +113,4 @@ fetch (connectors, cached parquet)
 | Date | Decision |
 |---|---|
 | 2026-12-03 | Project created. Static chart packs as primary output; Streamlit optional. Light-theme variant of editorial reference style. |
+| 2026-12-03 | **Public static site** chosen over Streamlit as the shareable front end. Reasons: instant load (no cold starts), per-page preview images for X, fixed archive URLs, free hosting. Rebuilt by a GitHub Actions cron. |
