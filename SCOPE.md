@@ -78,7 +78,19 @@ fetch (connectors, cached parquet)
           → GitHub Actions cron → GitHub Pages
 ```
 
-- **Charting engine:** Plotly (one engine for both interactive HTML and static PNG via kaleido) *or* matplotlib (finer typographic control for the editorial look). **Recommendation: Plotly**, prototyped against the reference chart in Phase 1. Switch only if the typography can't match.
+- **Core workflow: question → story → shareable visual.** The unit of work is a *story*, not a dashboard series:
+  1. *Explore*: ask a question; the agent pulls and caches data and shows quick plain charts plus the key numbers.
+  2. *Refine*: sharpen the question, find the angle ("last time this happened", adjusted vs reported, group A vs B), and write rule-based definitions.
+  3. *Finalise*: create `stories/<slug>/` with `story.md` (question, findings, sources), `build.py` (fetch + compute → `data.json`) and `chart.html` (the visual).
+  4. *Render*: one command turns the chart into a 2400×1350 PNG for X; the same HTML embeds interactively on the site.
+  5. *Refresh*: any story re-runs on new data. Weekly/monthly packs are lists of stories to refresh.
+- **Charting engine (decided): HTML/SVG** (D3 or Observable Plot) with one shared CSS theme, saved to PNG with Playwright. Plotly was dropped: it can't do the reference layouts (tables with pills, map overlays, stacked panels, mixed sans/serif-italic headlines). Python computes the data; the browser draws.
+- **Storage (decided): no database server.** Parquet cache per series plus metadata, queried with DuckDB (a library, so no server). Plus `facts.yaml` for numbers taken from reports or PDFs, each with source URL and access date. Revisit only for tick data, multiple writers or tracking how data gets revised.
+- **Context layer:** what makes spinning up new questions fast. It's written instructions the agent reads every session:
+  - `context/sources/*.md`: one file per source: endpoint, auth, series codes, quirks, and a tested example call
+  - `context/recipes.md`: standard transforms and analysis patterns: YoY, rolling, rebasing, value = price × volume, weighted group composites, episode/regime detection, "last time", analogue comparison tables
+  - `context/design.md`: tokens, chart types (line + end pills, comparison table, stacked panels, map backdrop) and editorial rules
+  - A Claude Code skill (`/story "<question>"`) that walks through the workflow above.
 - **Site (decided):** a public **static site**, generated with Jinja2 and hosted on GitHub Pages (Cloudflare Pages or Vercel as fallbacks). It loads instantly, has no server to sleep or crash, and gives each page its own preview image for X. Charts are embedded Plotly, so they keep hover, zoom and toggles. Site map:
   - `/`: latest weekly pack
   - `/weekly/YYYY-MM-DD/` and `/monthly/YYYY-MM/`: fixed editions, each with its own preview image
@@ -93,7 +105,8 @@ fetch (connectors, cached parquet)
 | Phase | Deliverable | Done when |
 |---|---|---|
 | **0. Setup** | Repo, SCOPE, CONTEXT | ✅ this commit |
-| **1. Foundation** | `theme/` design system; connectors for FRED, DBnomics, SingStat; parquet cache; **one hero chart** recreating the reference in the light theme | Reference chart reproduced end-to-end from one command |
+| **1. Foundation** | Context layer (`context/`); HTML chart template + light CSS theme + Playwright render; parquet/DuckDB cache; connectors for FRED, DBnomics, SingStat; `/story` skill; **first story** recreating the Singapore chip chart in the light theme | One question goes from explore to PNG to site page via the skill |
+| **1b. Story types** | Remaining layout templates: comparison table (real-yield style), stacked panels (stablecoin style), map backdrop (power bills style); EIA, CoinGecko/DefiLlama and Treasury connectors | Each layout used by one real story |
 | **2. Weekly Pack v1** | 8 charts across pillars 2, 3, 6, 7; pack builder; PNG + HTML output | `python -m macro_insights build weekly` produces a full pack |
 | **3. Automation** | GitHub Actions cron; data-freshness checks; GitHub Pages deploy; "what moved this week" summary | Pack publishes without manual steps |
 | **4. Monthly Pack** | Trade/semis trackers (Korea, Taiwan, Singapore, Japan), inflation, labour; Chart of the Month template | First monthly pack published |
@@ -114,3 +127,4 @@ fetch (connectors, cached parquet)
 |---|---|
 | 2026-12-03 | Project created. Static chart packs as primary output; Streamlit optional. Light-theme variant of editorial reference style. |
 | 2026-12-03 | **Public static site** chosen over Streamlit as the shareable front end. Reasons: instant load (no cold starts), per-page preview images for X, fixed archive URLs, free hosting. Rebuilt by a GitHub Actions cron. |
+| 2026-12-03 | Workflow is **question → story → visual** (explore and refine first, then share). Charts drawn in **HTML/SVG + Playwright PNG**, not Plotly. **No database server**: parquet + DuckDB + `facts.yaml`. A context layer plus a `/story` skill is a Phase 1 deliverable. Based on reviewing the reference charts (power bills/PJM, real-yield analogue table, BTC dominance ex-stablecoins). |
