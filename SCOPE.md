@@ -1,0 +1,110 @@
+# Macro Insights — Project Scope
+
+> Status: **Planning (v0.1, Dec 2026)**. This is the living scope doc. Decisions get logged at the bottom.
+
+## 1. Goal
+
+Build a repeatable pipeline that turns **free, public market and economic data** into **original, high-level insight charts**. They go out as polished **chart packs** every **week** and every **month**.
+
+The value is in the angle, not the data. Each chart should make one claim that most people haven't seen. Examples: *"Chip volumes and prices last boomed together in 2000"*, or deriving export **volume** by dividing value by an export price index.
+
+### What "good" looks like
+- Each chart has a **headline that states the insight** and a subtitle that says exactly what is measured.
+- Each chart can stand alone on X / LinkedIn as a single image.
+- A pack can be refreshed with **one command** (and eventually with no command, on a schedule).
+- Methodology is reproducible: the source series, transform, and date range are in the footnote and in code.
+
+### Non-goals (for now)
+- Trading signals or backtests (that's `btc_strategy`).
+- Real-time / intraday data.
+- Paid data (Bloomberg, Refinitiv, S&P PMIs). If an insight needs it, find a public proxy or drop it.
+
+## 2. Audience & outputs
+
+| Output | Cadence | Contents | Format |
+|---|---|---|---|
+| **Weekly Pack** | Every weekend (data through Fri close) | 8–10 charts: liquidity, rates, credit, positioning, crypto, plus any high-frequency release from that week | PNGs (16:9, 2400×1350) + one HTML page |
+| **Monthly Pack** | ~mid-month, after Asian trade data and US CPI/jobs | 12–15 charts: trade/semis trackers, inflation, labour, global cycle, plus a **Chart of the Month** deep dive | PNGs + HTML page (+ optional PDF) |
+| **Deep dives** | Ad hoc | 1 thesis, 3–6 charts (like the Singapore chip boom piece) | PNG thread + HTML |
+| **Explorer** (later) | Always on | Browse every series/chart, change date ranges | Streamlit or static site |
+
+Primary audience: Sam's X followers and Sam. They're market-literate, so skip textbook explanations and lead with the "so what".
+
+## 3. Content pillars (draft: confirm/reorder)
+
+1. **AI & semiconductor cycle**: Asian export trackers (Korea, Taiwan, Singapore, Japan). Value vs price vs volume. Memory vs logic. Hyperscaler capex from SEC XBRL filings.
+2. **Liquidity & rates**: Fed balance sheet, TGA, RRP, "net liquidity", reserves, curve shape, real yields, term premium, SOFR stress.
+3. **Credit & risk appetite**: HY/IG spreads, financial conditions, equity breadth, vol.
+4. **US macro pulse**: claims, payrolls revisions, inflation components, GDPNow, Treasury tax receipts (a real-time economy proxy).
+5. **Global trade & China**: customs data, commodity flows, FX, China credit.
+6. **Crypto**: BTC vs liquidity, ETF flows, stablecoin supply, funding/basis. Shares data loaders with `btc_strategy`.
+7. **Positioning**: CFTC Commitments of Traders, fund flows.
+
+## 4. Candidate data sources (all free/public)
+
+| Source | Access | Covers | Notes |
+|---|---|---|---|
+| **FRED** (St. Louis Fed) | REST API, free key | Rates, spreads, Fed balance sheet, macro | Backbone. `fredapi` or raw requests |
+| **DBnomics** | REST API, no key | Aggregates IMF, OECD, ECB, BIS, Eurostat, national stats | Best single source for global series |
+| **US Treasury Fiscal Data** | REST API, no key | Daily Treasury Statement (TGA, tax receipts), debt, auctions | Daily, very timely |
+| **NY Fed Markets API** | REST, no key | SOFR, repo, ACM term premium, primary dealer stats | |
+| **SingStat Table Builder** | REST API | Singapore trade, export price indices | Used in the reference chart |
+| **Korea (KITA / customs)** | Web / KOSIS API | First-20-days exports (earliest global trade print) | Semis bellwether. Access needs testing |
+| **Taiwan MOF / DGBAS** | Web/CSV | Exports by product, export orders | |
+| **Japan e-Stat / MOF** | API (key) | Trade by commodity | |
+| **China GACC / NBS** | Web (messy) | Trade, activity | Possibly via DBnomics/IMF instead |
+| **SEC EDGAR XBRL** | REST, no key (User-Agent required) | Company capex, revenue (hyperscalers, semis) | `companyfacts` endpoint |
+| **CFTC COT** | CSV / Socrata API | Futures positioning | Weekly, Fri release |
+| **BLS / BEA** | REST APIs (key) | CPI detail, jobs, GDP | FRED mirrors most of it |
+| **EIA** | REST (key) | Oil, gas, power demand (AI datacentre angle) | |
+| **ECB Data Portal / BIS** | SDMX REST | Euro rates, credit, global liquidity | |
+| **Prices** | yfinance / Stooq | Equities, ETFs, FX, commodities | Unofficial, so wrap with caching and fallbacks |
+| **Crypto** | CoinGecko, DefiLlama, Binance, mempool.space | Prices, stablecoins, funding, on-chain | Reuse `btc_strategy/data_loader.py` patterns |
+
+Every source goes through a single connector interface (see CONTEXT.md). Each connector gets an access test in Phase 1.
+
+## 5. Recommended approach
+
+**Python data pipeline → static chart packs, with Streamlit as an optional explorer later.**
+
+Streamlit is good for exploring, but it's a weak fit for *publishing* weekly packs. Packs need fixed, pixel-perfect images and a shareable page that doesn't need a running server. Proposed design:
+
+```
+fetch (connectors, cached parquet)
+  → transform (yoy, 3mma, z-scores, regime flags)
+    → chart specs (one function per chart: data → figure + headline + annotations)
+      → render (PNG 2400×1350 + interactive HTML)
+        → pack builder (weekly.yaml / monthly.yaml → site page)
+          → GitHub Actions cron → GitHub Pages
+```
+
+- **Charting engine:** Plotly (one engine for both interactive HTML and static PNG via kaleido) *or* matplotlib (finer typographic control for the editorial look). **Recommendation: Plotly**, prototyped against the reference chart in Phase 1. Switch only if the typography can't match.
+- **Site:** a simple Jinja2-generated static site (or Quarto) on GitHub Pages, with one page per pack and an archive.
+- **Automation:** GitHub Actions on a schedule. Secrets (FRED key etc.) live in repo secrets.
+- **Insight layer:** each chart spec computes its own "what changed" facts (latest value, percentile vs history, last time this happened). These drive a draft headline that Sam edits. This is the part that makes it more than a dashboard.
+
+## 6. Phases
+
+| Phase | Deliverable | Done when |
+|---|---|---|
+| **0. Setup** | Repo, SCOPE, CONTEXT | ✅ this commit |
+| **1. Foundation** | `theme/` design system; connectors for FRED, DBnomics, SingStat; parquet cache; **one hero chart** recreating the reference in the light theme | Reference chart reproduced end-to-end from one command |
+| **2. Weekly Pack v1** | 8 charts across pillars 2, 3, 6, 7; pack builder; PNG + HTML output | `python -m macro_insights build weekly` produces a full pack |
+| **3. Automation** | GitHub Actions cron; data-freshness checks; GitHub Pages deploy; "what moved this week" summary | Pack publishes without manual steps |
+| **4. Monthly Pack** | Trade/semis trackers (Korea, Taiwan, Singapore, Japan), inflation, labour; Chart of the Month template | First monthly pack published |
+| **5. Explorer & distribution** | Streamlit (or static) series explorer; auto-drafted X thread text per pack | Optional |
+
+## 7. Open questions (for Sam)
+
+1. **Pillars:** which 3 matter most for v1? (Draft guess: AI/semis, liquidity/rates, crypto.)
+2. **Publishing:** public GitHub Pages site, or private with only the PNGs posted to X?
+3. **Repo visibility:** public repo (good for portfolio/credibility) or private?
+4. **Branding:** handle/watermark on every chart (e.g. `@samjrule`)? Fonts: OK to use free Google Fonts (Inter / Instrument Serif)?
+5. **Day/time** for the weekly pack (e.g. Saturday morning)?
+6. **Existing charts:** list or export of past X charts to seed the chart backlog (I couldn't read the X feed from here).
+
+## 8. Decision log
+
+| Date | Decision |
+|---|---|
+| 2026-12-03 | Project created. Static chart packs as primary output; Streamlit optional. Light-theme variant of editorial reference style. |
