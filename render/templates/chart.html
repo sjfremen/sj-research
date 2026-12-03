@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <title>{{ meta.headline }} {{ meta.accent or "" }}</title>
 <meta name="viewport" content="width=1200">
-<meta name="description" content="{{ meta.subtitle }}">
+<meta name="description" content="{{ meta.subtitle | plain }}">
 <style>{{ css }}</style>
 </head>
 <body class="{{ 'static' if static else 'interactive' }}">
 <div class="card" id="card">
-  <div class="kicker">{% for k in meta.kicker %}{% if not loop.first %}<span class="dot">·</span>{% endif %}{{ k }}{% endfor %}</div>
+  {% if meta.kicker %}<div class="kicker">{% for k in meta.kicker %}{% if not loop.first %}<span class="dot">·</span>{% endif %}{{ k }}{% endfor %}</div>{% endif %}
   <h1 class="headline">{{ meta.headline }}{% if meta.accent %} <span class="accent">{{ meta.accent }}</span>{% endif %}</h1>
-  <div class="subtitle">{{ meta.subtitle }}</div>
+  {% if meta.subtitle %}<div class="subtitle">{{ meta.subtitle | keys }}</div>{% endif %}
   <div class="chart" id="chart"></div>
-  {% if meta.takeaways %}<div class="takeaways">{% for t in meta.takeaways %}<div>{{ t }}</div>{% endfor %}</div>{% endif %}
-  <div class="footnote">{% for line in meta.footnote %}<div>{{ line }}</div>{% endfor %}</div>
-  {% if meta.handle %}<div class="handle">{{ meta.handle }}</div>{% endif %}
+  {% if meta.takeaways %}<div class="takeaways">{% for t in meta.takeaways %}<div>{{ t | keys }}</div>{% endfor %}</div>{% endif %}
+  <div class="footer">
+    {% if meta.notes %}<div class="notes">{% for line in meta.notes %}<div>{{ line | keys }}</div>{% endfor %}</div>{% endif %}
+    <div class="credit">{% if meta.source %}Source: <b>{{ meta.source }}</b>{% endif %}{% if meta.source and meta.handle %} · {% endif %}{% if meta.handle %}Chart: <b>{{ meta.handle }}</b>{% endif %}</div>
+  </div>
 </div>
 <script>{{ d3 }}</script>
 <script>{{ charts_js }}</script>

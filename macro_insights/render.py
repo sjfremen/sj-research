@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup, escape
 
 from .config import OUTPUT_DIR, RENDER_DIR
 
@@ -31,10 +33,24 @@ def _font_uris() -> dict[str, str]:
             for k, f in FONTS.items()}
 
 
+KEY_RE = re.compile(r"\[\[(\w+):([^\]]+)\]\]")
+
+
+def _keys(text: str) -> Markup:
+    """Inline colour keys: '[[coral:today]]' -> coloured bold span (Datawrapper-style legend)."""
+    safe = str(escape(text))
+    return Markup(KEY_RE.sub(lambda m: f'<span class="key" style="color:var(--{m[1]})">{m[2]}</span>', safe))
+
+
+def _plain(text: str) -> str:
+    return KEY_RE.sub(lambda m: m[2], text or "")
+
+
 def to_html(spec: dict, static: bool, custom_js: str | None = None) -> str:
     env = Environment(loader=FileSystemLoader(RENDER_DIR / "templates"), autoescape=True)
+    env.filters["keys"] = _keys
+    env.filters["plain"] = _plain
     css = Environment().from_string((RENDER_DIR / "theme.css").read_text()).render(fonts=_font_uris())
-    from markupsafe import Markup
     return env.get_template("chart.html").render(
         meta=spec["meta"], static=static,
         css=Markup(css),

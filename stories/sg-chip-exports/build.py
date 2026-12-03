@@ -46,13 +46,14 @@ def build(refresh: bool = False) -> dict:
             "kicker": ["Singapore", f"Chip export booms since {vol.index[0].year}"],
             "headline": "Chip volumes and prices last boomed together",
             "accent": f"in {headline_year}." if headline_year else "for the first time.",
-            "subtitle": "Singapore integrated circuit exports, % change on a year earlier, 3-month average",
-            "footnote": [
-                f"Source: SingStat (Table Builder API): domestic exports of integrated circuits, "
-                f"export price index SITC 776, {fmt_month(df.index[0])}–{fmt_month(last)}.",
-                f"Volume = value / export price. Shaded: volume +{BOOM_VOL}% or more with prices rising "
-                f"({ep_txt}).",
+            "subtitle": "Singapore integrated circuit exports, [[blue:volume]] and [[coral:price]], "
+                        "% change on a year earlier, 3-month average",
+            "notes": [
+                f"Volume = value / export price index (SITC 776). Shaded: volume +{BOOM_VOL}% or more "
+                f"with prices rising ({ep_txt}).",
             ],
+            "source": f"SingStat Table Builder, domestic exports of integrated circuits, "
+                      f"{fmt_month(df.index[0])}–{fmt_month(last)}",
             "handle": "@samjrule",
             "facts": {
                 "latest": fmt_month(last),
@@ -72,9 +73,9 @@ def build(refresh: bool = False) -> dict:
             "x": {"ticks": [f"{y}-01-01" for y in range(2000, last.year + 1, 5)]},
             "bands": [{"start": a.strftime("%Y-%m-%d"), "end": b.strftime("%Y-%m-%d")} for a, b in eps],
             "series": [
-                {"id": "volume", "label": "Volume", "color": "blue", "width": 2, "data": pts(vol),
+                {"id": "volume", "label": "Volume", "color": "blue", "width": 1.75, "data": pts(vol),
                  "end": {"text": f"Volume {fmt_pct(vol.iloc[-1])}"}},
-                {"id": "price", "label": "Price", "color": "coral", "width": 4, "data": pts(price),
+                {"id": "price", "label": "Price", "color": "coral", "width": 3, "data": pts(price),
                  "end": {"text": f"Price {fmt_pct(price.iloc[-1])}", "pill": True}},
             ],
             "notes": [

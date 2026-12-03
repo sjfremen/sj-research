@@ -44,10 +44,10 @@
     const W = el.clientWidth, H = el.clientHeight;
     const svg = d3.select(el).append("svg").attr("width", W).attr("height", H);
     const series = chart.series || [];
-    const endW = d3.max(series, (s) => (s.end ? measure(svg, s.end.text, "end-label") + (s.end.pill ? 28 : 0) : 0)) || 0;
+    const endW = d3.max(series, (s) => (s.end ? measure(svg, s.end.text, "end-label") + (s.end.pill ? 20 : 0) : 0)) || 0;
     const yf = fmt(chart.y.format);
     const tickW = d3.max(chart.y.ticks, (t) => measure(svg, yf(t), "tick-label")) || 30;
-    const m = { top: chart.y.unit ? 30 : 10, right: endW + 34, bottom: 38, left: tickW + 18 };
+    const m = { top: chart.marginTop ?? (chart.y.unit ? 22 : 8), right: endW + 26, bottom: 30, left: tickW + 14 };
     const w = W - m.left - m.right, h = H - m.top - m.bottom;
 
     const allDates = series.flatMap((s) => s.data.map((d) => parse(d[0])));
@@ -67,14 +67,14 @@
       const isRef = chart.y.ref !== undefined && t === chart.y.ref;
       g.append("line").attr("class", isRef ? "zeroline" : "gridline")
         .attr("x1", 0).attr("x2", w).attr("y1", y(t)).attr("y2", y(t));
-      g.append("text").attr("class", "tick-label").attr("x", -14).attr("y", y(t)).attr("dy", "0.34em")
+      g.append("text").attr("class", "tick-label").attr("x", -10).attr("y", y(t)).attr("dy", "0.34em")
         .attr("text-anchor", "end").text(yf(t));
     });
     if (chart.y.ref !== undefined && !chart.y.ticks.includes(chart.y.ref)) {
       g.append("line").attr("class", "zeroline").attr("x1", 0).attr("x2", w).attr("y1", y(chart.y.ref)).attr("y2", y(chart.y.ref));
     }
     if (chart.y.unit) {
-      g.append("text").attr("class", "unit-label").attr("x", -14).attr("y", y(chart.y.ticks[chart.y.ticks.length - 1]) - 24)
+      g.append("text").attr("class", "unit-label").attr("x", -10).attr("y", y(chart.y.ticks[chart.y.ticks.length - 1]) - 18)
         .attr("text-anchor", "end").text(chart.y.unit);
     }
     // Baseline + x labels
@@ -82,7 +82,7 @@
     const xTicks = chart.x && chart.x.ticks ? chart.x.ticks.map(parse) : x.ticks(6);
     const xf = chart.x && chart.x.format === "monthyear" ? d3.timeFormat("%b %Y") : d3.timeFormat("%Y");
     xTicks.forEach((t) => {
-      g.append("text").attr("class", "tick-label").attr("x", x(t)).attr("y", h + 28).attr("text-anchor", "middle").text(xf(t));
+      g.append("text").attr("class", "tick-label").attr("x", x(t)).attr("y", h + 21).attr("text-anchor", "middle").text(xf(t));
     });
     return { svg, g, x, y, w, h, m };
   }
@@ -103,18 +103,18 @@
       const last = s.data.filter((d) => d[1] !== null).slice(-1)[0];
       return { s, px: f.x(parse(last[0])), py: f.y(last[1]), ly: f.y(last[1]) };
     }).sort((a, b) => a.py - b.py);
-    const GAP = 40;
+    const GAP = 30;
     for (let i = 1; i < items.length; i++) {
       if (items[i].ly - items[i - 1].ly < GAP) items[i].ly = items[i - 1].ly + GAP;
     }
     items.forEach(({ s, px, py, ly }) => {
       const c = color(s.color);
-      f.g.append("circle").attr("class", "end-dot").attr("cx", px).attr("cy", py).attr("r", 6).attr("fill", c);
-      const lx = px + 18;
+      f.g.append("circle").attr("class", "end-dot").attr("cx", px).attr("cy", py).attr("r", 4.5).attr("fill", c);
+      const lx = px + 12;
       if (s.end.pill) {
         const tw = measure(f.svg, s.end.text, "pill-text");
-        f.g.append("rect").attr("x", lx - 2).attr("y", ly - 21).attr("width", tw + 26).attr("height", 42).attr("rx", 14).attr("fill", c);
-        f.g.append("text").attr("class", "pill-text").attr("x", lx + 11).attr("y", ly).attr("dy", "0.35em").text(s.end.text);
+        f.g.append("rect").attr("x", lx - 2).attr("y", ly - 14).attr("width", tw + 18).attr("height", 28).attr("rx", 5).attr("fill", c);
+        f.g.append("text").attr("class", "pill-text").attr("x", lx + 7).attr("y", ly).attr("dy", "0.35em").text(s.end.text);
       } else {
         f.g.append("text").attr("class", "end-label").attr("x", lx).attr("y", ly).attr("dy", "0.35em").attr("fill", c).text(s.end.text);
       }
@@ -124,13 +124,13 @@
   /* Annotations: multi-line text block at `pos`, thin leader line from `at`. */
   function notes(f, list) {
     (list || []).forEach((n) => {
-      const LH = 25;
+      const LH = 19;
       const px = f.x(parse(n.pos[0])), py = f.y(n.pos[1]);
       const lines = Array.isArray(n.text) ? n.text : [n.text];
       const top = n.valign === "bottom" ? py - (lines.length - 1) * LH : py;
       if (n.at) {
         const ax = f.x(parse(n.at[0])), ay = f.y(n.at[1]);
-        const ly = n.valign === "bottom" ? py + 8 : top - 20;
+        const ly = n.valign === "bottom" ? py + 6 : top - 15;
         f.g.append("line").attr("class", "note-line").attr("x1", ax).attr("y1", ay).attr("x2", px).attr("y2", ly);
       }
       const t = f.g.append("text").attr("class", "note").attr("text-anchor", n.anchor || "start");

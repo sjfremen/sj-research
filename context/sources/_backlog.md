@@ -13,6 +13,7 @@ Add a connector in `macro_insights/sources/<name>.py` (same `fetch(code) -> (df,
 | CFTC COT | Socrata `https://publicreporting.cftc.gov/resource/` | none | Futures positioning |
 | Korea trade | KITA / customs (UNIPASS) / KOSIS | key for KOSIS | Semis exports, first-20-days print |
 | Taiwan MOF | Trade statistics portal (CSV) | none | Exports by product and destination |
+| ~~Coinbase Exchange~~ | ✅ wired: see `coinbase.md` | | |
 | CoinGecko | `https://api.coingecko.com/api/v3/` | free demo key | Coin prices, market caps |
 | DefiLlama | `https://stablecoins.llama.fi/` | none | Stablecoin supply history |
 | CoinMarketCap | global-metrics historical | paid tier for history | Total cap, BTC dominance |

@@ -77,6 +77,26 @@ def last_time(mask: pd.Series, before: pd.Timestamp | None = None) -> pd.Timesta
     return hits.index[-1] if len(hits) else None
 
 
+def distinct_extremes(s: pd.Series, sep: str = "7D", threshold: float | None = None,
+                      n: int | None = None, lowest: bool = True) -> pd.Series:
+    """Worst values that are at least `sep` apart (one per event), e.g. crash days.
+
+    Greedy: take the most extreme point, drop everything within `sep` of it, repeat.
+    `threshold` keeps only values <= threshold (or >= if lowest=False). Returns a date-sorted Series.
+    """
+    s = s.dropna()
+    if threshold is not None:
+        s = s[s <= threshold] if lowest else s[s >= threshold]
+    gap = pd.Timedelta(sep)
+    picked: list[pd.Timestamp] = []
+    for t in s.sort_values(ascending=lowest).index:
+        if all(abs(t - p) > gap for p in picked):
+            picked.append(t)
+            if n and len(picked) == n:
+                break
+    return s.loc[sorted(picked)]
+
+
 def fmt_pct(x: float, signed: bool = True, dp: int = 0) -> str:
     """+43%, -24%; uses a true minus sign."""
     s = f"{x:+.{dp}f}%" if signed else f"{x:.{dp}f}%"

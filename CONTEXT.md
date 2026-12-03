@@ -17,9 +17,9 @@ In Claude Code: **`/story "<question>"`** runs the explore → refine → finali
 ## File map
 | Path | Purpose |
 |------|---------|
-| `macro_insights/sources/` | Connectors: `singstat.py`, `fred.py`, `dbnomics.py`. Contract: `fetch(code) -> (df[date, value], meta)`. Use `sources.series(source, code)` (cached) |
+| `macro_insights/sources/` | Connectors: `singstat.py`, `fred.py`, `dbnomics.py`, `coinbase.py` (hourly OHLCV). Contract: `fetch(code) -> (df[date, value], meta)`. Use `sources.series(source, code)` (cached) |
 | `macro_insights/cache.py` | Parquet cache `data/raw/<source>/<code>.parquet` + `.meta.json`; TTL per source; stale fallback on fetch failure; `sql()` = DuckDB over all of it (table `raw`) |
-| `macro_insights/transforms.py` | `mma`, `yoy`, `rebase`, `zscore`, `pct_rank`, `episodes`, `last_time`, `fmt_pct`, `fmt_month` |
+| `macro_insights/transforms.py` | `mma`, `yoy`, `rebase`, `zscore`, `pct_rank`, `episodes`, `last_time`, `distinct_extremes`, `fmt_pct`, `fmt_month` |
 | `macro_insights/render.py` | Spec → self-contained HTML (fonts/D3 inlined) → Playwright PNG at 2x, with overflow/console checks |
 | `macro_insights/__main__.py` | CLI |
 | `render/theme.css`, `render/charts.js`, `render/templates/chart.html` | Design tokens and chart library (`MI.line` + composable `MI.frame/endLabels/notes/hover`) |
@@ -35,13 +35,14 @@ In Claude Code: **`/story "<question>"`** runs the explore → refine → finali
 | `data/` | Cache (git-ignored) |
 | *(planned)* `packs/`, `site/`, `.github/workflows/` | Pack lists, static site, scheduled publish |
 
-## Design system: light editorial
-Full spec in [context/design.md](context/design.md). In short: warm off-white `#F6F4EF`, navy ink `#1E3448`, kicker/accent blue `#3A7CC0`. Series in fixed order: coral `#E2583A` (hero, thick, pill), blue `#3A7CC0`, amber `#A87A18`, violet `#7A5CC4`; validated with the dataviz skill's palette checker. Inter plus Instrument Serif Italic for the headline accent. Solid hairline grid, one y-axis, direct end labels, rule-based shading, two-line source/method footnote, `@samjrule` bottom right.
+## Design system: light editorial v2 ("Datawrapper-plus")
+Full spec in [context/design.md](context/design.md). Sam asked for a middle ground: don't copy the dark references, simplify toward Datawrapper but keep the nice devices. In short: near-white `#FCFBF8`, ink `#1B2A38`, accent blue `#3A7CC0`, smaller type (31px headline), serif-italic accent phrase, colour keys in the subtitle (`[[coral:Today]]`), one pill on the hero value, thin lines, quiet footer (`notes` + `Source: … · Chart: @samjrule`). Series order: coral `#E2583A`, blue `#3A7CC0`, amber `#A87A18`, violet `#7A5CC4` (validated).
 
 ## Stories
 | Slug | Claim | Status |
 |---|---|---|
 | `sg-chip-exports` | Chip volumes and prices last boomed together in 2000 (vol +43%, price +20%, Oct 2026) | ✅ rendered |
+| `btc-crash-days` | Bitcoin's 10% crash days have become rare; today's (3 Dec 2026, −14%) was the worst since 2024 | ✅ rendered (dot-timeline layout) |
 
 ## Related projects
 - `../btc_strategy`: Streamlit BTC backtester. Reuse its `data_loader.py` patterns (alternative.me, Binance) for the crypto pillar.

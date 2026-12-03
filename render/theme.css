@@ -1,4 +1,7 @@
-/* Macro Insights: light editorial theme. Tokens mirror context/design.md. */
+/* Macro Insights: light editorial theme, v2 ("Datawrapper-plus").
+ * Calm Datawrapper-like base (near-white, smaller type, quiet footer, inline colour keys)
+ * plus editorial accents (claim headline with serif-italic accent, end pills, rule shading).
+ * Tokens mirror context/design.md. */
 @font-face { font-family: "Inter"; font-weight: 400; src: url("{{fonts.inter400}}") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 500; src: url("{{fonts.inter500}}") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; src: url("{{fonts.inter600}}") format("woff2"); }
@@ -6,13 +9,14 @@
 @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("{{fonts.serifItalic}}") format("woff2"); }
 
 :root {
-  --bg: #F6F4EF;
-  --ink: #1E3448;
-  --muted: #5E7385;
+  --bg: #FCFBF8;
+  --ink: #1B2A38;
+  --muted: #6B7785;
+  --faint: #9AA3AD;
   --kicker: #3A7CC0;
-  --grid: #E1E4E6;
-  --zero: #9AA8B4;
-  --shade: rgba(58, 124, 192, 0.13);
+  --grid: #E8EAEC;
+  --zero: #8A939C;
+  --shade: rgba(58, 124, 192, 0.10);
   --coral: #E2583A;   /* hero series */
   --blue: #3A7CC0;    /* comparison series */
   --amber: #A87A18;
@@ -30,64 +34,63 @@ body {
 /* 1200 x 675 CSS px canvas = 2400 x 1350 PNG at 2x */
 .card {
   width: 1200px; height: 675px;
-  padding: 38px 66px 26px 66px;
+  padding: 34px 52px 24px 52px;
   display: flex; flex-direction: column;
   position: relative; overflow: hidden;
   background: var(--bg);
 }
 .kicker {
-  font-size: 17px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--kicker);
 }
-.kicker .dot { padding: 0 0.6em; }
+.kicker .dot { padding: 0 0.5em; color: var(--faint); }
 .headline {
-  margin-top: 10px;
-  font-size: 39px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;
+  margin-top: 8px;
+  font-size: 31px; font-weight: 700; letter-spacing: -0.018em; line-height: 1.18;
   color: var(--ink);
 }
 .headline .accent {
   font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400;
-  font-size: 1.2em; letter-spacing: -0.01em; color: var(--kicker);
+  font-size: 1.16em; letter-spacing: -0.005em; color: var(--kicker);
 }
 .subtitle {
-  margin-top: 8px;
-  font-size: 21px; font-weight: 400; color: var(--muted);
+  margin-top: 8px; max-width: 1000px;
+  font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--muted);
 }
-.chart { flex: 1; min-height: 0; margin-top: 14px; position: relative; }
-.takeaways { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--kicker); line-height: 1.55; }
-.footnote {
-  margin-top: 10px;
-  font-size: 13.5px; line-height: 1.6; color: var(--muted);
-  padding-right: 110px;
-}
-.handle {
-  position: absolute; right: 66px; bottom: 28px;
-  font-size: 13.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em;
-}
+/* Inline colour keys in subtitle/notes: [[coral:today]] */
+.key { font-weight: 600; }
+.chart { flex: 1; min-height: 0; margin-top: 18px; position: relative; }
+.takeaways { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.5; }
+.footer { margin-top: 12px; font-size: 12px; line-height: 1.55; color: var(--muted); }
+.footer .notes div { color: var(--muted); }
+.footer .credit { margin-top: 2px; color: var(--faint); }
+.footer .credit b { font-weight: 500; color: var(--muted); }
 
 /* SVG chart chrome */
 svg { display: block; overflow: visible; font-family: "Inter", system-ui, sans-serif; }
-.tick-label { font-size: 17px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.unit-label { font-size: 17px; fill: var(--muted); }
+.tick-label { font-size: 13px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.unit-label { font-size: 13px; fill: var(--muted); }
 .gridline { stroke: var(--grid); stroke-width: 1; }
-.zeroline { stroke: var(--zero); stroke-width: 1.25; }
-.baseline { stroke: var(--zero); stroke-width: 1.25; }
+.zeroline { stroke: var(--zero); stroke-width: 1; }
+.baseline { stroke: var(--zero); stroke-width: 1; }
 .band { fill: var(--shade); }
 .series { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .end-dot { stroke: var(--bg); stroke-width: 2; }
-.end-label { font-size: 21px; font-weight: 700; }
-.pill-text { font-size: 21px; font-weight: 700; fill: #fff; }
-.note { font-size: 17px; fill: var(--ink); }
-.note-line { stroke: var(--muted); stroke-width: 1; fill: none; }
+.end-label { font-size: 15px; font-weight: 700; }
+.pill-text { font-size: 15px; font-weight: 700; fill: #fff; }
+.note { font-size: 13.5px; fill: var(--ink); }
+.note-strong { font-weight: 600; }
+.note-line { stroke: var(--faint); stroke-width: 1; fill: none; }
+.small-label { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* Hover layer (interactive mode only) */
-.hover-line { stroke: var(--muted); stroke-width: 1; }
+.hover-line { stroke: var(--faint); stroke-width: 1; }
 .tooltip {
-  position: absolute; pointer-events: none; display: none;
-  background: #fff; border: 1px solid var(--grid); border-radius: 6px;
-  padding: 8px 10px; font-size: 13px; color: var(--ink); white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(30, 52, 72, 0.08);
+  position: absolute; pointer-events: none; display: none; z-index: 5;
+  background: #fff; border: 1px solid var(--grid); border-radius: 4px;
+  padding: 7px 9px; font-size: 12px; color: var(--ink); white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(27, 42, 56, 0.08);
 }
-.tooltip .t-date { color: var(--muted); margin-bottom: 4px; }
+.tooltip .t-date { color: var(--muted); margin-bottom: 3px; }
 .tooltip .swatch { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 body.static .tooltip, body.static .hover-line, body.static .hover-rect { display: none; }

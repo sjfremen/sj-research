@@ -37,7 +37,7 @@ def load(source: str, code: str) -> tuple[pd.DataFrame, dict] | None:
 def save(source: str, code: str, df: pd.DataFrame, meta: dict) -> None:
     p = path_for(source, code)
     p.parent.mkdir(parents=True, exist_ok=True)
-    out = df[["date", "value"]].copy()
+    out = df.copy()  # [date, value] plus any extra columns (e.g. OHLCV)
     out["source"], out["code"] = source, code
     out.to_parquet(p, index=False)
     meta = {**meta, "source": source, "code": code, "fetched_at": time.time()}
