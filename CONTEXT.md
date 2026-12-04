@@ -50,6 +50,7 @@ Full spec in [context/design.md](context/design.md). Sam's brief (3 Dec 2026): a
 ## Stories
 | Slug | Claim | Status |
 |---|---|---|
+| `btc-nasdaq-leadlag` | BTC doesn't lead the Nasdaq by a day (either way, ~0); same-day correlation rose from ~0 (2017–19) to ~0.5; BTC moves first only while stocks are closed | ✅ rendered (lines + noise band + per-year panel) |
 | `btc-sigma-days` | Every day in σ of prior 90-day vol: 40 three-sigma down days since 2016 (normal: 5); 90 days later median +21.6% vs +9.4% any day; latest day an ochre dot (intraday when live) | ✅ rendered (σ dot scatter + side panel) |
 
 ## Related projects

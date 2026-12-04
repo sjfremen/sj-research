@@ -18,3 +18,12 @@
 | Crypto | `CBBTCUSD` |
 
 Net liquidity recipe: `WALCL − WTREGEN − RRPONTSYD` (convert to the same units: WALCL and WTREGEN are $mn weekly, RRPONTSYD is $bn daily).
+
+## Equity indexes (tested Dec 2026)
+| Code | Series | Range | Notes |
+|---|---|---|---|
+| `SP500` | S&P 500 close | **last 10 years only** (licensing), Dec 2016 → | Lags a day behind the Nasdaq series |
+| `NASDAQCOM` | Nasdaq Composite close | 1971 → | |
+| `NASDAQ100` | Nasdaq-100 close (QQQ's index) | 1986 → | Use as the QQQ proxy |
+
+Closes are 4pm New York. To compare with BTC, sample Coinbase hourly at 4pm ET (candle opening 15:00 ET), not the UTC-midnight close.
