@@ -31,7 +31,7 @@ def load() -> dict:
 
 
 def save(entries: dict) -> None:
-    header = "# Curated stories. Edit here, in the app, or with `python -m macro_insights feature <slug>`.\n"
+    header = "# Curated stories. Edit here or with `python -m macro_insights feature <slug>`.\n"
     LIBRARY_FILE.write_text(header + yaml.safe_dump({"stories": entries}, sort_keys=True, allow_unicode=True))
 
 

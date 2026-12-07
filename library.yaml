@@ -1,5 +1,14 @@
 # Curated stories. Edit here or with `python -m macro_insights feature <slug>`.
 stories:
+  btc-nasdaq-leadlag:
+    added: '2026-12-07'
+    featured: true
+    note: No daily lead either way; same-day correlation ~0 before 2020, ~0.5 now
+    tags:
+    - bitcoin
+    - correlation
+    - crypto
+    - equities
   btc-sigma-days:
     added: '2026-12-03'
     featured: true
