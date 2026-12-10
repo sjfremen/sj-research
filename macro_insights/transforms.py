@@ -17,7 +17,15 @@ def mma(s: pd.Series, n: int = 3) -> pd.Series:
 
 
 def yoy(s: pd.Series, periods: int | None = None) -> pd.Series:
-    """% change on a year earlier."""
+    """% change on a year earlier.
+
+    Monthly/quarterly data are matched by date, so a missing observation (e.g. CPI Oct 2025, never
+    collected) gives NaN rather than silently turning a 12-month change into a 13-month one.
+    """
+    if periods is None and _ppy(s) in (12, 4):
+        base = s.reindex(s.index - pd.DateOffset(years=1))
+        base.index = s.index
+        return (s / base - 1) * 100
     return (s / s.shift(periods or _ppy(s)) - 1) * 100
 
 

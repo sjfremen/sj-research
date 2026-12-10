@@ -25,3 +25,11 @@ stories:
     - bitcoin
     - crypto
     - volatility
+  cost-of-capital-energy:
+    added: '2026-12-10'
+    featured: true
+    tags:
+    - energy
+    - inflation
+    - macro
+    - rates

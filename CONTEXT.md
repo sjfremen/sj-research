@@ -53,6 +53,7 @@ Full spec in [context/design.md](context/design.md). Sam's brief (3 Dec 2026): a
 |---|---|---|
 | `btc-nasdaq-leadlag` | BTC doesn't lead the Nasdaq by a day (either way, ~0); same-day correlation rose from ~0 (2017–19) to ~0.5; BTC moves first only while stocks are closed | ✅ rendered (lines + noise band + per-year panel) |
 | `asset-class-heatmap` | Returns by year for 17 asset classes, rows ordered by market size (sizes in its facts.yaml), plus a US inflation/GDP pane; 1200x1500 card | ✅ rendered (diverging heatmap) |
+| `cost-of-capital-energy` | Combined index of the US 10y real rate and producer energy prices ÷ CPI (average of percentile ranks since 1958), its 12-month change, and each component; four stacked panels via story `chart.js` composing `MI.frame` (`marginLeft` aligns them); 1200x1800 card | ✅ rendered (stacked lines) |
 | `btc-sigma-days` | Every day in σ of prior 90-day vol: 40 three-sigma down days since 2016 (normal: 5); 90 days later median +21.6% vs +9.4% any day; latest day an ochre dot (intraday when live) | ✅ rendered (σ dot scatter + side panel) |
 
 ## Related projects

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 import yaml
 
 from macro_insights import assetclasses as A
@@ -43,11 +44,17 @@ def macro_rows(years: list[int], refresh: bool) -> tuple[list[dict], dict]:
             if y < s.index[-1].year or (y == s.index[-1].year and s.index[-1].month > 12 - 12 // per):
                 v, mark = (ye[y] / ye[y - 1] - 1) * 100, ""
             else:  # year not finished in the data: latest y/y
-                v, mark = (s.iloc[-1] / s.iloc[-1 - per] - 1) * 100, "†"
+                # by date, not position: a missing month (e.g. CPI Oct 2025, never collected) must not
+                # turn a 12-month change into a 13-month one
+                base_t = s.index[-1] - pd.DateOffset(months=12)
+                assert base_t in s.index, f"{code}: no observation for {base_t:%b %Y}, so no year-on-year rate"
+                v, mark = (s.iloc[-1] / s[base_t] - 1) * 100, "†"
             cells.append({"v": round(float(v), 2), "text": f"{v:.1f}%" + mark})
         base = s[s.index.year == years[0] - 1].iloc[-1]
         yrs = (s.index[-1] - s[s.index.year == years[0] - 1].index[-1]).days / 365.25
         ann = ((s.iloc[-1] / base) ** (1 / yrs) - 1) * 100
+        if label in ("Core CPI", "Core PCE", "Nominal GDP"):  # footnote names one month per family
+            assert latest.get(label.replace("Core ", "").replace("PCE", "PCE prices").replace("Nominal", "Real")) == (f"{s.index[-1]:%b}" if per == 12 else f"Q{(s.index[-1].month - 1) // 3 + 1}"), f"{label} ends in a different month from its headline series"
         rows.append({"name": label, "cells": cells, "ann": {"v": round(float(ann), 2), "text": f"{ann:.1f}%"}})
         q = (s.index[-1].month - 1) // 3 + 1
         latest[label] = f"{s.index[-1]:%b}" if per == 12 else f"Q{q}"
@@ -59,7 +66,7 @@ def build(refresh: bool = False) -> dict:
     lv, last_dt = A.common_cutoff(lv)
     lag_end = {k: lv[k].index[-1] for k in A.LAGGED if lv[k].index[-1] < last_dt}  # only those that stop before the cut-off get a †
     monthly = {k: bool((lv[k].index[-24:].day == 1).all()) for k in lag_end}
-    lag_note = "; ".join(f"†{n} to {lag_end[k]:{'%b %Y' if monthly[k] else '%-d %b'}}" for k, _, n, _ in A.ASSETS if k in lag_end) + " (published later)"
+    lag_note = "†" + ", ".join(f"{s.lower()} to {lag_end[k]:{'%b' if monthly[k] else '%-d %b'}}" for k, s, _, _ in A.ASSETS if k in lag_end)
     last_year = last_dt.year
     t = A.yearly(lv, FIRST_YEAR, last_year)
     ann = A.annualised(lv, FIRST_YEAR)
@@ -85,12 +92,10 @@ def build(refresh: bool = False) -> dict:
             "subtitle": (f"Largest market first. [[teal:Gains]] and [[rose:losses]] by calendar year; "
                          f"colour saturates at ±{CAP}%"),
             "notes": [
-                f"Sizes approximate, rolled forward by price; Nasdaq-100 and sectors overlap the S&P 500, China overlaps EM; "
-                f"60/40, the dollar and oil have no market size and are listed last. Stocks, gold: SPDR ETF NAV, price "
-                f"return (no dividends). Housing: Zillow Home Value Index, seasonally adjusted. Treasuries: total return modelled from the "
-                f"10- and 30-year yields. 60/40: S&P 500 and 10-year Treasury, rebalanced monthly. Dollar: Fed broad index. {last_year} to {last_dt:%-d %b}; " + lag_note + ". "
-                f"Economy: inflation Dec/Dec, GDP Q4/Q4; †{last_year} = latest year-on-year "
-                f"(inflation {mlatest['CPI']}, GDP {mlatest['Real GDP']}). Annualised from end-{FIRST_YEAR - 1}.",
+                f"Stocks and gold: price return, excl. dividends. Treasuries and T-bills include interest. "
+                f"{last_year} to {last_dt:%-d %b}; " + lag_note + ". "
+                f"Economy: inflation Dec/Dec, GDP Q4/Q4; †{last_year} latest year-on-year "
+                f"(CPI {mlatest['CPI']}, PCE {mlatest['PCE prices']}, GDP {mlatest['Real GDP']}).",
             ],
             "source": "State Street SPDR, Zillow, FRED (BLS, BEA, Fed, EIA), Coinbase Exchange, US Treasury, Fed, MSCI, S&P, WGC",
             "handle": BRAND,

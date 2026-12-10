@@ -26,7 +26,7 @@ CORE = [
     ("spy", "S&P 500", "US large caps (S&P 500)", "us"),
     ("disc", "Discretionary", "US consumer discretionary", "us"),
     ("energy", "Energy", "US energy stocks", "us"),
-    ("small", "Small cap", "US small caps (S&P 600)", "us"),
+    ("small", "Small cap", "US small caps", "us"),  # SPSM: Russell 2000 to Oct 2017, SSGA Small Cap index to 2020, S&P 600 since
     ("dev", "Dev ex-US", "Developed ex-US stocks", "intl"),
     ("em", "EM", "Emerging-market stocks", "intl"),
     ("gold", "Gold", "Gold", "real"),

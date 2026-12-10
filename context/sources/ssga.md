@@ -17,3 +17,8 @@ SPY, SPSM, SPMD, MDY, SPDW, SPEM, RWR, GLD, SPYG, SPYV, SLYG, SLYV, SPYD, SDY, L
 - iShares (IBIT, IVV): fund download returns the HTML product page.
 - Farside (BTC ETF flows), ICI (fund flows): bot walls; not worked around.
 - FRED ICE BofA total-return indexes: history now starts Dec 2023.
+
+## Checked 2026-12-10 (heatmap audit)
+- **SPSM changed index twice:** Russell 2000 until 16 Oct 2017, then the SSGA Small Cap Index, then the S&P 600 from 2020. It is not S&P 600 history before 2020. SLY (the old S&P 600 SPDR) no longer has a NAV file (404).
+- **SPY's NAV holds dividends in cash until each quarterly ex-date.** Its year-to-date return before the December ex-date runs about 0.3pt ahead of the S&P 500 price index. Full calendar years match the index to 0.1pt (2017–2025).
+- **GLD NAV vs spot gold:** within about 0.6pt in most years, but −1.3pt in 2017 and −1.8pt in 2025. The fund charges 0.40% a year, and its NAV pricing differs from Damodaran's year-end gold prices.
