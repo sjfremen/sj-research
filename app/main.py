@@ -42,8 +42,9 @@ st.markdown("""
 </style>""", unsafe_allow_html=True)
 
 
-# Charts are drawn on a fixed 1200x675 card; scale it down to the panel width (hover still works).
-CHART_HEIGHT = 565
+# Charts are drawn on a 1200px-wide card (675px tall unless the spec sets meta.height); scale it down to the
+# panel width (hover still works). Frame height = card height x the typical scale.
+CHART_SCALE = 565 / 675
 FIT_SCRIPT = """<script>
 (function () {
   function fit() {
@@ -141,7 +142,8 @@ if story:
     with t_chart:
         html = library.read(story["out"] / "index.html")
         if html:
-            components.html(html.replace("</body>", FIT_SCRIPT + "</body>"), height=CHART_HEIGHT, scrolling=False)
+            card_h = meta.get("height", 675)
+            components.html(html.replace("</body>", FIT_SCRIPT + "</body>"), height=int(card_h * CHART_SCALE), scrolling=False)
             st.caption("Interactive version: hover for values. The PNG download is the 2400×1350 export for X.")
         else:
             st.info(f"Not rendered yet: `python -m macro_insights build {story['slug']}`")

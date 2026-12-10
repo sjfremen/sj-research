@@ -22,4 +22,4 @@ USER_AGENT = "macro-insights/0.1 (research; python-requests)"
 FRED_API_KEY = os.getenv("FRED_API_KEY")
 
 # Default cache lifetime per source, hours. Monthly official data rarely changes intraday.
-CACHE_TTL_HOURS = {"default": 12, "singstat": 24, "fred": 12, "dbnomics": 24, "coinbase": 6}
+CACHE_TTL_HOURS = {"default": 12, "singstat": 24, "fred": 12, "dbnomics": 24, "coinbase": 6, "ssga": 12, "fiscaldata": 24, "zillow": 24}

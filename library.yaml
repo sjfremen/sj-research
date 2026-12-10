@@ -1,5 +1,13 @@
 # Curated stories. Edit here or with `python -m macro_insights feature <slug>`.
 stories:
+  asset-class-heatmap:
+    added: '2026-12-10'
+    featured: true
+    tags:
+    - bitcoin
+    - cross-asset
+    - inflation
+    - macro
   btc-nasdaq-leadlag:
     added: '2026-12-07'
     featured: true

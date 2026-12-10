@@ -4,27 +4,27 @@
    "Bitcoin",
    "Daily moves in standard deviations"
   ],
-  "headline": "Bitcoin has had 40 three-sigma down days since 2016.",
-  "subtitle": "Daily return in \u03c3 of the prior 90 days' moves. [[plum:Down]] and [[teal:up]] days beyond \u00b13\u03c3; [[ochre:3 Dec 2026 intraday]]",
+  "headline": "Bitcoin has had 41 three-sigma down days since 2016.",
+  "subtitle": "Daily return in \u03c3 of the prior 90 days' moves. [[plum:Down]] and [[teal:up]] days beyond \u00b13\u03c3; [[ochre:7 Dec 2026 intraday]]",
   "notes": [
-   "3,899 days. Beyond \u22123\u03c3: 40; beyond \u22124\u03c3: 15; beyond +3\u03c3: 43. Close-to-close, UTC days. Forward returns from the shock day's close; windows can overlap. 3 Dec figure as of 18:59 UTC, provisional."
+   "3,903 days. Beyond \u22123\u03c3: 41; beyond \u22124\u03c3: 16; beyond +3\u03c3: 43. Close-to-close, UTC days. Forward returns from the shock day's close; windows can overlap. 7 Dec figure as of 21:08 UTC, provisional."
   ],
   "source": "Coinbase Exchange BTC-USD, Apr 2016\u2013Dec 2026",
   "handle": "SJ Research",
   "facts": {
-   "days": 3899,
-   "down3": 40,
+   "days": 3903,
+   "down3": 41,
    "up3": 43,
-   "down4": 15,
-   "expected_down3": 5.26,
-   "expected_down4": 0.123,
-   "ratio_down3": 7.6,
+   "down4": 16,
+   "expected_down3": 5.27,
+   "expected_down4": 0.124,
+   "ratio_down3": 7.8,
    "latest": [
-    "2026-12-03",
-    -6.33,
-    -12.0
+    "2026-12-07",
+    0.9,
+    2.66
    ],
-   "biggest_since": "2026-02-05",
+   "biggest_since": null,
    "worst": [
     "2020-03-12",
     -16.0
@@ -40,7 +40,7 @@
     "2023": 1,
     "2024": 3,
     "2025": 2,
-    "2026": 4
+    "2026": 5
    },
    "after_down3": [
     {
@@ -27433,10 +27433,38 @@
    },
    {
     "date": "2026-12-03",
-    "z": -6.33,
-    "ret": -12.0,
+    "z": -5.42,
+    "ret": -10.37,
     "sd": 2.02,
     "kind": "down"
+   },
+   {
+    "date": "2026-12-04",
+    "z": -6.48,
+    "ret": -13.86,
+    "sd": 2.3,
+    "kind": "down"
+   },
+   {
+    "date": "2026-12-05",
+    "z": -1.98,
+    "ret": -5.32,
+    "sd": 2.76,
+    "kind": "in"
+   },
+   {
+    "date": "2026-12-06",
+    "z": 2.69,
+    "ret": 7.83,
+    "sd": 2.8,
+    "kind": "in"
+   },
+   {
+    "date": "2026-12-07",
+    "z": 0.9,
+    "ret": 2.66,
+    "sd": 2.93,
+    "kind": "in"
    }
   ],
   "labels": [
@@ -27450,8 +27478,8 @@
    }
   ],
   "tag": {
-   "date": "2026-12-03",
-   "text": "\u22126.3\u03c3, \u221212%"
+   "date": "2026-12-07",
+   "text": "+0.9\u03c3, +3%"
   }
  },
  "table": [
@@ -50845,9 +50873,33 @@
   },
   {
    "date": "2026-12-03",
-   "return_pct": -12.005,
+   "return_pct": -10.371,
    "sd_90d_pct": 2.021,
-   "sigma": -6.328
+   "sigma": -5.418
+  },
+  {
+   "date": "2026-12-04",
+   "return_pct": -13.857,
+   "sd_90d_pct": 2.303,
+   "sigma": -6.476
+  },
+  {
+   "date": "2026-12-05",
+   "return_pct": -5.324,
+   "sd_90d_pct": 2.76,
+   "sigma": -1.982
+  },
+  {
+   "date": "2026-12-06",
+   "return_pct": 7.826,
+   "sd_90d_pct": 2.804,
+   "sigma": 2.687
+  },
+  {
+   "date": "2026-12-07",
+   "return_pct": 2.662,
+   "sd_90d_pct": 2.933,
+   "sigma": 0.896
   }
  ]
 }

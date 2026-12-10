@@ -66,14 +66,15 @@ def to_html(spec: dict, static: bool, custom_js: str | None = None) -> str:
     )
 
 
-def screenshot(html_path: Path, png_path: Path) -> list[str]:
-    """Render with headless Chromium. Returns layout warnings (overflow, console errors)."""
+def screenshot(html_path: Path, png_path: Path, height: int = H) -> list[str]:
+    """Render with headless Chromium. Returns layout warnings (overflow, console errors).
+    height: card height in CSS px (default 675 = 16:9; a spec can ask for more via meta.height)."""
     from playwright.sync_api import sync_playwright
 
     warnings: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=SCALE)
+        page = browser.new_page(viewport={"width": W, "height": height}, device_scale_factor=SCALE)
         page.on("console", lambda m: warnings.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
         page.on("pageerror", lambda e: warnings.append(f"page error: {e}"))
         page.goto(html_path.resolve().as_uri())
@@ -114,6 +115,6 @@ def render(slug: str, spec: dict, story_dir: Path, png: bool = True) -> dict[str
     if spec.get("table") is not None:
         pd.DataFrame(spec["table"]).to_csv(paths["csv"], index=False)
     if png:
-        for w in screenshot(paths["static"], paths["png"]):
+        for w in screenshot(paths["static"], paths["png"], spec["meta"].get("height", H)):
             print(f"[render] WARN {w}")
     return paths

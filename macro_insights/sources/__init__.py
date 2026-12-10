@@ -13,7 +13,7 @@ import pandas as pd
 
 from .. import cache
 
-SOURCES = ("singstat", "fred", "dbnomics", "coinbase")
+SOURCES = ("singstat", "fred", "dbnomics", "coinbase", "ssga", "fiscaldata", "zillow")
 
 
 def get(source: str, code: str, refresh: bool = False) -> tuple[pd.DataFrame, dict]:

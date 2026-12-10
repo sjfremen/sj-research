@@ -18,3 +18,5 @@ Add a connector in `macro_insights/sources/<name>.py` (same `fetch(code) -> (df,
 | DefiLlama | `https://stablecoins.llama.fi/` | none | Stablecoin supply history |
 | CoinMarketCap | global-metrics historical | paid tier for history | Total cap, BTC dominance |
 | Binance | `https://fapi.binance.com/` | none | Funding rates (see ../btc_strategy) |
+| US Treasury Fiscal Data | `fiscaldata` connector, MSPD table 1 | none | Marketable debt by class (Bills, Notes, Bonds, TIPS, FRN). Note: total row's security_type_desc isn't "Marketable", so sum the classes |
+| Zillow Research | `zillow` connector, ZHVI metro CSV | none | Typical home value, smoothed SA; "United States" row is national. ~1 month lag (Case-Shiller ~2). Redfin's S3 market tracker returned 403 (not used) |

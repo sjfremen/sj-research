@@ -11,6 +11,7 @@
  *   series: [{ id, label, color: "plum"|"teal"|"ochre"|"rose"|"context"|hex, width: 2,
  *              data: [[iso, value], ..], end: { text, pill: bool } }]   (pill = soft wash tag)
  *   bands: [{ start: iso, end: iso, label? }]
+ *   marginLeft / marginRight / marginTop: optional fixed margins (align stacked panels)
  *   notes: [{ at: [iso, y], pos: [iso, y], text: [lines], anchor: "start"|"middle"|"end",
  *             valign: "top"|"bottom" }]
  */
@@ -56,7 +57,7 @@
     const endW = d3.max(series, (s) => (s.end ? measure(svg, s.end.text, s.end.pill ? "tag-text" : "end-label") + (s.end.pill ? 22 : 0) : 0)) || 0;
     const yf = fmt(chart.y.format);
     const tickW = d3.max(chart.y.ticks, (t) => measure(svg, yf(t), "tick-label")) || 30;
-    const m = { top: chart.marginTop ?? (chart.y.unit ? 22 : 8), right: chart.marginRight ?? endW + 26, bottom: 30, left: tickW + 14 };
+    const m = { top: chart.marginTop ?? (chart.y.unit ? 22 : 8), right: chart.marginRight ?? endW + 26, bottom: 30, left: chart.marginLeft ?? tickW + 14 };
     const w = W - m.left - m.right, h = H - m.top - m.bottom;
 
     const allDates = series.flatMap((s) => s.data.map((d) => parse(d[0])));

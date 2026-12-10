@@ -18,8 +18,9 @@ In Claude Code: **`/story "<question>"`** runs the explore → refine → finali
 ## File map
 | Path | Purpose |
 |------|---------|
-| `macro_insights/sources/` | Connectors: `singstat.py`, `fred.py`, `dbnomics.py`, `coinbase.py` (hourly OHLCV). Contract: `fetch(code) -> (df[date, value], meta)`. Use `sources.series(source, code)` (cached) |
+| `macro_insights/sources/` | Connectors: `singstat.py`, `fred.py`, `dbnomics.py`, `coinbase.py` (hourly OHLCV), `ssga.py` (SPDR ETF daily NAV, split-adjusted), `fiscaldata.py` (US Treasury marketable debt outstanding by class, monthly), `zillow.py` (Zillow Home Value Index by region, monthly). Contract: `fetch(code) -> (df[date, value], meta)`. Use `sources.series(source, code)` (cached) |
 | `macro_insights/cache.py` | Parquet cache `data/raw/<source>/<code>.parquet` + `.meta.json`; TTL per source; stale fallback on fetch failure; `sql()` = DuckDB over all of it (table `raw`) |
+| `macro_insights/assetclasses.py` | Calendar-year returns for 17 asset classes (SPDR NAV, Nasdaq-100, modelled 10y/30y Treasury TR, T-bills, 60/40, dollar, oil, housing, BTC) plus market sizes; used by `asset-class-heatmap` |
 | `macro_insights/transforms.py` | `mma`, `yoy`, `rebase`, `zscore`, `pct_rank`, `episodes`, `last_time`, `distinct_extremes`, `fmt_pct`, `fmt_month` |
 | `macro_insights/render.py` | Spec → self-contained HTML (fonts/D3 inlined) → Playwright PNG at 2x, with overflow/console checks |
 | `macro_insights/__main__.py` | CLI |
@@ -51,6 +52,7 @@ Full spec in [context/design.md](context/design.md). Sam's brief (3 Dec 2026): a
 | Slug | Claim | Status |
 |---|---|---|
 | `btc-nasdaq-leadlag` | BTC doesn't lead the Nasdaq by a day (either way, ~0); same-day correlation rose from ~0 (2017–19) to ~0.5; BTC moves first only while stocks are closed | ✅ rendered (lines + noise band + per-year panel) |
+| `asset-class-heatmap` | Returns by year for 17 asset classes, rows ordered by market size (sizes in its facts.yaml), plus a US inflation/GDP pane; 1200x1500 card | ✅ rendered (diverging heatmap) |
 | `btc-sigma-days` | Every day in σ of prior 90-day vol: 40 three-sigma down days since 2016 (normal: 5); 90 days later median +21.6% vs +9.4% any day; latest day an ochre dot (intraday when live) | ✅ rendered (σ dot scatter + side panel) |
 
 ## Related projects

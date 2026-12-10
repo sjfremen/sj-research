@@ -14,13 +14,21 @@ from ..config import FRED_API_KEY, USER_AGENT
 API = "https://api.stlouisfed.org/fred"
 
 
+def _get(url: str, params: dict) -> requests.Response:
+    """GET that never lets the API key reach an error message (requests puts the full URL in HTTPError)."""
+    try:
+        r = requests.get(url, params=params, timeout=60)
+        r.raise_for_status()
+        return r
+    except requests.RequestException as exc:
+        msg = str(exc).replace(FRED_API_KEY, "***") if FRED_API_KEY else str(exc)
+        raise RuntimeError(f"FRED request failed for {params.get('series_id')}: {msg}") from None
+
+
 def _api(series_id: str) -> tuple[pd.DataFrame, dict]:
     base = {"series_id": series_id, "api_key": FRED_API_KEY, "file_type": "json"}
-    info = requests.get(f"{API}/series", params=base, timeout=60)
-    info.raise_for_status()
-    s = info.json()["seriess"][0]
-    obs = requests.get(f"{API}/series/observations", params=base, timeout=60)
-    obs.raise_for_status()
+    s = _get(f"{API}/series", base).json()["seriess"][0]
+    obs = _get(f"{API}/series/observations", base)
     df = pd.DataFrame(obs.json()["observations"])[["date", "value"]]
     meta = {"title": s["title"], "units": s["units"], "frequency": s["frequency"],
             "last_updated": s["last_updated"], "notes": s.get("notes", "")[:500]}

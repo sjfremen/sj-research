@@ -1,0 +1,23 @@
+# Market size anchors (USD trillions) used only to ORDER rows and label sizes (approximate).
+# Each anchor is rolled forward to the latest date by the asset's own price move since `date`
+# ("avg:YYYY" = the figure is a calendar-year average, so it's scaled by that year's average level).
+# Treasuries and T-bills are live (Treasury MSPD); Bitcoin = issuance-schedule supply x price.
+sizes:
+  spy:   {usd_tn: 68.45, date: "2026-09-30", note: "S&P 500 total market cap, end Q3 2026 (secondary source)",
+          url: "https://pluang.com/en/news-feed/snapshot-kapitalisasi-pasar-sp-500-fall-2026"}
+  ndx:   {usd_tn: 31.5, date: "avg:2025", note: "Nasdaq-100 constituents, average 2025 market cap (Nasdaq)",
+          url: "https://www.nasdaq.com/articles/assets-and-liquidity-nasdaq-100-ecosystem"}
+  disc:  {share_of: spy, share: 0.09, date: "2026-09-19", note: "Consumer discretionary ~9% of S&P 500 market value (The Kobeissi Letter, via news)",
+          url: "https://digg.com/world-business/rt4g87nw"}
+  energy: {share_of: spy, share: 0.029, date: "2026-01-15", note: "Energy ~2.9% of S&P 500, near-record low (MarketMinute, Jan 2026)",
+          url: "https://markets.financialcontent.com/stocks/article/marketminute-2026-1-15-the-great-disconnect-can-the-energy-sectors-record-low-29-weighting-spark-a-market-realignment"}
+  small: {usd_tn: 1.553, date: "2026-01-30", note: "S&P SmallCap 600 market cap (S&P Global Market Intelligence)",
+          url: "https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/2/s-p-500-rises-1-4-in-january-small-cap-stocks-outperform-97785950"}
+  dev:   {usd_tn: 24.46, date: "2026-06-30", note: "MSCI World ex USA index market cap",
+          url: "https://www.msci.com/indexes/index/991000/msci-world-ex-usa-index"}
+  em:    {usd_tn: 12.357, date: "2026-06-30", note: "MSCI Emerging Markets index market cap (factsheet)",
+          url: "https://www.msci.com/indexes/index/891800/msci-em-emerging-markets-index"}
+  china: {usd_tn: 4.21, date: "2026-06-30", note: "MSCI China All Shares index market cap (incl. A-shares)",
+          url: "https://www.msci.com/indexes/index/704844/msci-china-all-shares-index"}
+  gold:  {usd_tn: 30.0, date: "2026-09-30", note: "Above-ground gold stock, 224,200 t (World Gold Council)",
+          url: "https://www.gold.org/goldhub/data/above-ground-stocks"}
